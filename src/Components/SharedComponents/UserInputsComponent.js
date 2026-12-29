@@ -6,9 +6,9 @@ import { CheckListInput } from "../SimpleComponents/CheckListInput";
 import { SelectList } from "../SimpleComponents/SelectList";
 import { UseSpellSlotComponent } from "./UseSpellSlotComponent";
 import { getCollection } from "../../Collections";
-import { playAudio } from "../../SharedFunctions/Utils";
 import { GetHeldItemsWithPlayerItem } from "../../SharedFunctions/EquipmentFunctions";
 import { BulletDisplay } from "../DisplayComponents/BulletDisplay";
+import { playAudio } from "../../SharedFunctions/AudioFunctions";
 
 const userInputTypes = {
     textField: {

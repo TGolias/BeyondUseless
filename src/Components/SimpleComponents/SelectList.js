@@ -1,7 +1,7 @@
 import React from "react";
 import './SelectList.css'
 import { getValueFromObjectAndPath, onInputChangeHandler } from "../../SharedFunctions/ComponentFunctions";
-import { playAudio } from "../../SharedFunctions/Utils";
+import { playAudio } from "../../SharedFunctions/AudioFunctions";
 
 export function SelectList({options, isNumberValue, baseStateObject, pathToProperty, inputHandler, buttonSound = undefined}) {
     const startingValue = getValueFromObjectAndPath(baseStateObject, pathToProperty);

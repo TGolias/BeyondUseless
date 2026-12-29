@@ -2,10 +2,11 @@ import React from "react";
 import './ItemPageComponent.css';
 import { calculateAddendumAspect, calculateAddendumAspects, calculateAspectCollection, calculateOtherFeatureActionAspect, calculateRange, calculateWeaponAttackBonus, calculateWeaponDamage, convertDiceRollWithTypeToValue, performDiceRollCalculation } from "../../SharedFunctions/TabletopMathFunctions";
 import { getValueFromObjectAndPath, parseStringForBoldMarkup } from "../../SharedFunctions/ComponentFunctions";
-import { concatStringArrayToAndStringWithCommas, convertHashMapToArrayOfStrings, getHomePageUrl, playAudio } from "../../SharedFunctions/Utils";
+import { concatStringArrayToAndStringWithCommas, convertHashMapToArrayOfStrings, getHomePageUrl } from "../../SharedFunctions/Utils";
 import { RetroButton } from "../SimpleComponents/RetroButton";
 import { getNameDictionaryForCollection } from "../../Collections";
 import { BulletDisplay } from "../DisplayComponents/BulletDisplay";
+import { playAudio } from "../../SharedFunctions/AudioFunctions";
 
 const rarityToSuggestedCost = {
     "Common": 100,

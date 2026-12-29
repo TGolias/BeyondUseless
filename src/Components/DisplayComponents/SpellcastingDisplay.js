@@ -2,8 +2,8 @@ import React from 'react';
 import './SpellcastingDisplay.css';
 import { getAllSpells } from '../../SharedFunctions/TabletopMathFunctions';
 import { getCastingTimeShorthand } from '../../SharedFunctions/ComponentFunctions';
-import { playAudio } from '../../SharedFunctions/Utils';
 import { isPlayerCurrentlyConcentrating } from '../../SharedFunctions/ConcentrationFunctions';
+import { playAudio } from '../../SharedFunctions/AudioFunctions';
 
 const spellRows = [
     {

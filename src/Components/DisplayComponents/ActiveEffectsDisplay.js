@@ -1,9 +1,9 @@
 import React from "react";
 import './ActiveEffectsDisplay.css';
 import { RetroButton } from "../SimpleComponents/RetroButton";
-import { playAudio } from "../../SharedFunctions/Utils";
 import { getAllActionFeatures, getAllSpellcastingFeatures, getAllSpells } from "../../SharedFunctions/TabletopMathFunctions";
 import { getNameDictionaryForCollection } from "../../Collections";
+import { playAudio } from "../../SharedFunctions/AudioFunctions";
 
 export function ActiveEffectsDisplay({playerConfigs, activeEffects, setCenterScreenMenu, generateButtonText, onButtonClick }) {
 

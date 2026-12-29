@@ -1,9 +1,10 @@
 import React from 'react';
 import './StatDisplay.css';
 import { calculateAspectCollection, calculateModifierForBaseStat, calculateSavingThrowBonus, calculateSkillBonus } from '../../SharedFunctions/TabletopMathFunctions';
-import { addLeadingPlusIfNumericAndPositive, convertArrayOfStringsToHashMap, playAudio } from '../../SharedFunctions/Utils';
+import { addLeadingPlusIfNumericAndPositive, convertArrayOfStringsToHashMap } from '../../SharedFunctions/Utils';
 import { getCollection } from '../../Collections';
 import { getCapitalizedAbilityScoreName } from '../../SharedFunctions/ComponentFunctions';
+import { playAudio } from '../../SharedFunctions/AudioFunctions';
 
 export function StatDisplay({playerConfigs, name, value, setCenterScreenMenu}) {
     const modifierAmount = calculateModifierForBaseStat(value);

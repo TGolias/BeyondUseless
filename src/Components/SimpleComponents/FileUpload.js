@@ -1,6 +1,6 @@
 import React from "react";
 import "./FileUpload.css"
-import { playAudio } from "../../SharedFunctions/Utils";
+import { playAudio } from "../../SharedFunctions/AudioFunctions";
 
 export function FileUpload({text, onFileUploaded}) {
     return (<>

@@ -1,10 +1,10 @@
 import React from "react";
 import './HitDiceMenu.css';
 import { calculateAspectCollection, calculateHitDiceMap, calculateHPMax } from "../../SharedFunctions/TabletopMathFunctions";
-import { playAudio } from "../../SharedFunctions/Utils";
 import { TextInput } from "../SimpleComponents/TextInput";
 import { RetroButton } from "../SimpleComponents/RetroButton";
 import { HPandLVLDisplay } from "../DisplayComponents/HPandLVLDisplay";
+import { playAudio } from "../../SharedFunctions/AudioFunctions";
 
 export function HitDiceMenu({playerConfigs, setCenterScreenMenu, menuConfig, menuStateChangeHandler, inputChangeHandler}) {
     let totalToBeExpendedString = "";

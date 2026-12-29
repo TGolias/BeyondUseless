@@ -7,7 +7,7 @@ import { applyEffectsAfterValueChange, applyEffectsBeforeValueChange } from "./S
 import { clearAllCollections, fetchAllCollections, getCollection, getCollectionFetchProgress } from "./Collections";
 import { getTotalPath } from "./SharedFunctions/ComponentFunctions";
 import { CenterMenu } from "./Components/MenuComponents/CenterMenu";
-import { concatStringArrayToAndStringWithCommas, getHomePageUrl, guidGenerator, isNumeric, playAudio } from "./SharedFunctions/Utils";
+import { concatStringArrayToAndStringWithCommas, getHomePageUrl, guidGenerator, isNumeric } from "./SharedFunctions/Utils";
 import { DeathScreenDisplay } from "./Components/DisplayComponents/DeathScreenDisplay";
 import { SpellPageComponent } from "./Components/PageComponents/SpellPageComponent";
 import { ItemPageComponent } from "./Components/PageComponents/ItemPageComponent";
@@ -22,6 +22,7 @@ import { GetAllPossibleFeaturesFromObject } from "./SharedFunctions/FeatureFunct
 import { UnarmedStrikePageComponent } from "./Components/PageComponents/UnarmedStrikePageComponent";
 import { SendMessageToAllActiveConnections, SetLoadCharacter, SetMyPlayerConfigs, SetMySessionId, SetForceUpdate, SetStateChangeHandler } from "./SharedFunctions/LinkedPlayerFunctions";
 import { updatedPlayerConfigsMessage } from "./SharedFunctions/LinkedPlayerMessageFunctions";
+import { playAudio } from "./SharedFunctions/AudioFunctions";
 
 const timeoutBeforeAddedToHistory = 5000;
 
@@ -811,6 +812,9 @@ export default function App() {
       </div>
     </>)
   }
+
+  //fetchAndPlayLoopedAudio();
+
   return (
     <>
       <div className={"topDiv" + ((showStartMenu || centerScreenMenu.show) ? " disableActivity" : "")}>
@@ -843,6 +847,45 @@ export default function App() {
       </div>
     </>
   );
+}
+
+function findZeroCrossing(channelData, startIndex, searchDirection) {
+  let i = startIndex;
+  const maxSteps = 2000; // Search within ~45ms at 44.1kHz
+  for (let step = 0; step < maxSteps; step++) {
+    const current = channelData[i];
+    const next = channelData[i + searchDirection];
+    if (next === undefined) break;
+
+    // Check if the waveform crosses 0.0 (from positive to negative or vice versa)
+    if ((current >= 0 && next <= 0) || (current <= 0 && next >= 0)) {
+      return i;
+    }
+    i += searchDirection;
+  }
+  return startIndex;
+}
+
+async function fetchAndPlayLoopedAudio() {
+  const audioCtx = new AudioContext();
+  const response = await fetch("https://raw.githubusercontent.com/TGolias/DNDConfigObjects/master/Sounds/dicerollloop.ogg");
+  // Decode it
+  const buffer = await audioCtx.decodeAudioData(await response.arrayBuffer());
+
+  const channelData = buffer.getChannelData(0);
+  const sampleRate = buffer.sampleRate;
+
+  // Find clean 0.0 points near the beginning and end
+  const startSample = findZeroCrossing(channelData, 0, 1);
+  const endSample = findZeroCrossing(channelData, channelData.length - 1, -1);
+
+  const source = audioCtx.createBufferSource();
+  source.buffer = buffer;
+  source.loop = true;
+  source.loopStart = startSample / sampleRate;
+  source.loopEnd = endSample / sampleRate;
+  source.connect(audioCtx.destination);
+  source.start(0, source.loopStart);
 }
 
 function startLoadingAnimationIfNotStarted() {

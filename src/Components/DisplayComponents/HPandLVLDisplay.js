@@ -1,9 +1,9 @@
 import React from "react";
 import './HPandLVLDisplay.css';
 import { calculateHPMax } from "../../SharedFunctions/TabletopMathFunctions";
-import { playAudio } from "../../SharedFunctions/Utils";
 import { CheckIfPlayerDead, SetPlayerRevived } from "../../SharedFunctions/DeathFunctions";
 import { calculateCurrentHp } from "../../SharedFunctions/HPFunctions";
+import { playAudio, playLoopingAudio, stopLoopingAudio } from "../../SharedFunctions/AudioFunctions";
 
 export function HPandLVLDisplay({playerConfigs, inputChangeHandler = undefined, setCenterScreenMenu = undefined, playLowHpAudio}) {
     const level = playerConfigs.level;
@@ -48,47 +48,13 @@ export function HPandLVLDisplay({playerConfigs, inputChangeHandler = undefined, 
     </>
 }
 
-function controlLowHpSound(playLowHpAudio, percentHpRemaining) {
-    const lowHpAudio = document.getElementById("lowhpaudio");
-    if (lowHpAudio) {
-        if (percentHpRemaining <= 20 && percentHpRemaining !== 0) {
-            if (playLowHpAudio) {
-                // @ts-ignore
-                if (lowHpAudio.paused || lowHpAudio.volume == 0) {
-                    // @ts-ignore
-                    lowHpAudio.currentTime = 0;
-                    // @ts-ignore
-                    lowHpAudio.volume = 1;
-                }
-
-                // We do our own looping logic... Looping html audio elements in a suitable way is a rabbithole... This way is much more consistent than `lowHpAudio.loop = true`, trust me!
-                if (lowHpAudio.getAttribute('listener') !== 'true') {
-                    // The 'listener' attribute is just so that the looping event listener only gets applied once...
-                    lowHpAudio.setAttribute('listener', 'true');
-                    lowHpAudio.addEventListener('timeupdate', () => {
-                        var buffer = .13;
-                        // @ts-ignore
-                        if (lowHpAudio.currentTime > lowHpAudio.duration - buffer) {
-                            // @ts-ignore
-                            lowHpAudio.currentTime = 0;
-                            // @ts-ignore
-                            lowHpAudio.play();
-                        }
-                    });
-                }
-                
-                // There's an issue with play pause. This is the best way I can find around it right now.
-                setTimeout(function () {
-                    // @ts-ignore    
-                    lowHpAudio.play();
-                }, 150);
-            }
-        } else {
-            // @ts-ignore
-            lowHpAudio.volume = 0;
-            // @ts-ignore
-            lowHpAudio.pause();
+async function controlLowHpSound(playLowHpAudio, percentHpRemaining) {
+    if (percentHpRemaining <= 20 && percentHpRemaining !== 0) {
+        if (playLowHpAudio) {
+            playLoopingAudio("lowhpaudio")
         }
+    } else {
+        stopLoopingAudio("lowhpaudio");
     }
 }
 

@@ -1,7 +1,7 @@
 import React, { useReducer, useState } from "react";
 import './TabScroller.css'
 import { StartMenu } from "../MainLayoutComponents/StartMenu";
-import { playAudio } from "../../SharedFunctions/Utils";
+import { playAudio } from "../../SharedFunctions/AudioFunctions";
 
 export function TabScroller({tabScrollerId, tabs, header}) {
 

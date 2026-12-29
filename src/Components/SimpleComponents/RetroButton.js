@@ -1,6 +1,6 @@
 import React from "react";
 import "./RetroButton.css"
-import { playAudio } from "../../SharedFunctions/Utils";
+import { playAudio } from "../../SharedFunctions/AudioFunctions";
 
 const rightTriangleUnicode = '\u25B6';
 

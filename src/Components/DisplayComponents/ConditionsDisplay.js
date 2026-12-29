@@ -1,8 +1,8 @@
 import React from "react";
 import './ConditionsDisplay.css';
 import { getNameDictionaryForCollection } from "../../Collections";
-import { playAudio } from "../../SharedFunctions/Utils";
 import { RetroButton } from "../SimpleComponents/RetroButton";
+import { playAudio } from "../../SharedFunctions/AudioFunctions";
 
 export function ConditionsDisplay({conditions, setCenterScreenMenu = undefined, onAddOrUpdate = undefined, onRemove = undefined, addConditionClicked = undefined}) {
     const conditionName2Condition = getNameDictionaryForCollection("conditions");

@@ -1,7 +1,7 @@
 import React from "react";
 import './CheckboxInput.css'
 import { getValueFromObjectAndPath, onInputChangeHandler } from "../../SharedFunctions/ComponentFunctions";
-import { playAudio } from "../../SharedFunctions/Utils";
+import { playAudio } from "../../SharedFunctions/AudioFunctions";
 
 export function CheckboxInput({baseStateObject, pathToProperty, inputHandler, setValueOnTrue = undefined, disabled = false, buttonSound = undefined}) {
     const propertyValue = getValueFromObjectAndPath(baseStateObject, pathToProperty);

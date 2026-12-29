@@ -50,16 +50,6 @@ export function isNumeric(someValue) {
     }
 }
 
-export function playAudio(audioFileName) {
-    const audioFile = document.getElementById(audioFileName);
-    if (audioFile) {
-        // @ts-ignore
-        audioFile.currentTime = 0;
-        // @ts-ignore
-        audioFile.play();
-    }
-}
-
 export function guidGenerator() {
     var S4 = function() {
        return (((1+Math.random())*0x10000)|0).toString(16).substring(1);

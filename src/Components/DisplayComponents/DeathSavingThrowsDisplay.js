@@ -1,7 +1,7 @@
 import React from "react";
 import './DeathSavingThrowsDisplay.css';
-import { playAudio } from "../../SharedFunctions/Utils";
 import { SetPlayerDead } from "../../SharedFunctions/DeathFunctions";
+import { playAudio } from "../../SharedFunctions/AudioFunctions";
 
 export function DeathSavingThrowsDisplay({playerConfigs, inputChangeHandler, showDeathScreen}) {
     const failures = playerConfigs.currentStatus?.deathSavingThrowFailures ?? 0;

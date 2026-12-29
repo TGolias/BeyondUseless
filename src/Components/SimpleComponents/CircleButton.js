@@ -1,6 +1,6 @@
 import React from "react";
 import "./CircleButton.css"
-import { playAudio } from "../../SharedFunctions/Utils";
+import { playAudio } from "../../SharedFunctions/AudioFunctions";
 
 export function CircleButton({text, onClickHandler, disabled, buttonSound = undefined, upsideDown = undefined}) {
     return (

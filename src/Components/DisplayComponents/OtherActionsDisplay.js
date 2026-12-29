@@ -1,8 +1,8 @@
 import React from 'react';
 import './OtherActionsDisplay.css';
-import { playAudio } from '../../SharedFunctions/Utils';
 import { getCollection } from '../../Collections';
 import { isPlayerCurrentlyConcentrating } from '../../SharedFunctions/ConcentrationFunctions';
+import { playAudio } from '../../SharedFunctions/AudioFunctions';
 
 export function OtherActionsDisplay({playerConfigs, setCenterScreenMenu}) {
     const otherActions = getCollection("actions");

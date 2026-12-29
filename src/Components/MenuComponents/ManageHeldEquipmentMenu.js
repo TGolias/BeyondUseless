@@ -2,11 +2,12 @@ import React from "react";
 import './ManageHeldEquipmentMenu.css';
 import { RetroButton } from "../SimpleComponents/RetroButton";
 import { calculateWeaponAttackBonus, calculateWeaponDamage, getItemFromItemTemplate } from "../../SharedFunctions/TabletopMathFunctions";
-import { addLeadingPlusIfNumericAndPositive, playAudio } from "../../SharedFunctions/Utils";
+import { addLeadingPlusIfNumericAndPositive } from "../../SharedFunctions/Utils";
 import { getNameDictionaryForCollection } from "../../Collections";
 import { CanEquipItem, IsItemHoldable } from "../../SharedFunctions/EquipmentFunctions";
 import { parseStringForBoldMarkup } from "../../SharedFunctions/ComponentFunctions";
 import { CheckboxInput } from "../SimpleComponents/CheckboxInput";
+import { playAudio } from "../../SharedFunctions/AudioFunctions";
 
 const columns = [
     {

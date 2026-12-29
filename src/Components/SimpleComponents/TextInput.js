@@ -1,7 +1,7 @@
 import React from "react";
 import './TextInput.css'
 import { getValueFromObjectAndPath, onInputChangeHandler } from "../../SharedFunctions/ComponentFunctions";
-import { playAudio } from "../../SharedFunctions/Utils";
+import { playAudio } from "../../SharedFunctions/AudioFunctions";
 
 export function TextInput({isNumberValue, baseStateObject, pathToProperty, inputHandler, minimum = undefined, maxiumum = undefined, isDecimal = undefined, isMultiline = undefined, buttonSound = undefined}) {
     const startingValue = getValueFromObjectAndPath(baseStateObject, pathToProperty);

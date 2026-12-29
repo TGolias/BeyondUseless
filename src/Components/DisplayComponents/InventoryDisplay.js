@@ -2,11 +2,12 @@ import React from 'react';
 import './InventoryDisplay.css';
 import { calculateCarry, calculateDragLiftPush, currentWeightCarried, getItemFromItemTemplate } from '../../SharedFunctions/TabletopMathFunctions';
 import { getCollection, getNameDictionaryForCollection } from '../../Collections';
-import { guidGenerator, playAudio } from '../../SharedFunctions/Utils';
+import { guidGenerator } from '../../SharedFunctions/Utils';
 import { CheckboxInput } from '../SimpleComponents/CheckboxInput';
 import { CanAttuneItem, CanEquipItem } from '../../SharedFunctions/EquipmentFunctions';
 import { RetroButton } from '../SimpleComponents/RetroButton';
 import { addItemsToNewItems } from '../../SharedFunctions/ItemFunctions';
+import { playAudio } from '../../SharedFunctions/AudioFunctions';
 
 const rows = [
     {

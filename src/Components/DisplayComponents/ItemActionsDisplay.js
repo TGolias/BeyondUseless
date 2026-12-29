@@ -2,8 +2,8 @@ import React from 'react';
 import './ItemActionsDisplay.css';
 import { getCastingTimeShorthand } from '../../SharedFunctions/ComponentFunctions';
 import { getNameDictionaryForCollection } from '../../Collections';
-import { playAudio } from '../../SharedFunctions/Utils';
 import { getItemFromItemTemplate } from '../../SharedFunctions/TabletopMathFunctions';
+import { playAudio } from '../../SharedFunctions/AudioFunctions';
 
 const itemActionRows = [
     {

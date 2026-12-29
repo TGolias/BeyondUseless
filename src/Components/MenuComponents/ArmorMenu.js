@@ -2,10 +2,10 @@ import React from "react";
 import './ArmorMenu.css';
 import { RetroButton } from "../SimpleComponents/RetroButton";
 import { getItemFromItemTemplate, performMathCalculation } from "../../SharedFunctions/TabletopMathFunctions";
-import { playAudio } from "../../SharedFunctions/Utils";
 import { getNameDictionaryForCollection } from "../../Collections";
 import { CanEquipItem } from "../../SharedFunctions/EquipmentFunctions";
 import { CheckboxInput } from "../SimpleComponents/CheckboxInput";
+import { playAudio } from "../../SharedFunctions/AudioFunctions";
 
 const rows = [
     {

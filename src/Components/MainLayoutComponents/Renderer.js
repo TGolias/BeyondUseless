@@ -15,7 +15,7 @@ import { FeatureActionsDisplay } from "../DisplayComponents/FeatureActionsDispla
 import { ConditionsDisplay } from "../DisplayComponents/ConditionsDisplay";
 import { AddOrUpdateCondition, RemoveConditionByName } from "../../SharedFunctions/ConditionFunctions";
 import { SetPlayerDead } from "../../SharedFunctions/DeathFunctions";
-import { addLeadingPlusIfNumericAndPositive, concatStringArrayToAndStringWithCommas, playAudio } from "../../SharedFunctions/Utils";
+import { addLeadingPlusIfNumericAndPositive, concatStringArrayToAndStringWithCommas } from "../../SharedFunctions/Utils";
 import { ActiveEffectsDisplay } from "../DisplayComponents/ActiveEffectsDisplay";
 import { getNameDictionaryForCollection } from "../../Collections";
 import { parseStringForBoldMarkup } from "../../SharedFunctions/ComponentFunctions";
@@ -23,6 +23,7 @@ import { InventoryDisplay } from "../DisplayComponents/InventoryDisplay";
 import { addItemsToNewItems } from "../../SharedFunctions/ItemFunctions";
 import { ItemActionsDisplay } from "../DisplayComponents/ItemActionsDisplay";
 import { TabScroller } from "../SimpleComponents/TabScroller";
+import { playAudio } from "../../SharedFunctions/AudioFunctions";
 
 export function Renderer({playerConfigs, inputChangeHandler, setCenterScreenMenu, showDeathScreen}) {
     const activeEffects = playerConfigs.currentStatus.activeEffects ?? [];

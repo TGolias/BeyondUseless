@@ -2,8 +2,8 @@ import React from 'react';
 import './FeatureActionsDisplay.css';
 import { getCastingTimeShorthand } from '../../SharedFunctions/ComponentFunctions';
 import { getNameDictionaryForCollection } from '../../Collections';
-import { playAudio } from '../../SharedFunctions/Utils';
 import { findResource, performMathCalculation } from '../../SharedFunctions/TabletopMathFunctions';
+import { playAudio } from '../../SharedFunctions/AudioFunctions';
 
 const featureActionRows = [
     {

@@ -1,7 +1,7 @@
 import React from "react";
 import './ArmorClassDisplay.css';
 import { calculateArmorClass } from "../../SharedFunctions/TabletopMathFunctions";
-import { playAudio } from "../../SharedFunctions/Utils";
+import { playAudio } from "../../SharedFunctions/AudioFunctions";
 
 export function ArmorClassDisplay({playerConfigs, setCenterScreenMenu}) {
     const armorClass = calculateArmorClass(playerConfigs);
