@@ -78,6 +78,7 @@ export function TabScroller({tabScrollerId, tabs, header}) {
                 <div className="tabScrollerArrow" onClick={() => {
                     if (tabIndex > 0) {
                         // There's a previous tab.
+                        playAudio("selectionaudio");
                         localStorage.setItem(localStorageIndexConstant, shownTabs[tabIndex - 1].name);
                         forceUpdate();
                     }
@@ -85,6 +86,7 @@ export function TabScroller({tabScrollerId, tabs, header}) {
                 <div className="tabScrollerArrow tabScrollerArrowRight" onClick={() => {
                     if (tabIndex < shownTabs.length - 1) {
                         // There's a next tab.
+                        playAudio("selectionaudio");
                         localStorage.setItem(localStorageIndexConstant, shownTabs[tabIndex + 1].name)
                         forceUpdate();
                     }
