@@ -29,55 +29,61 @@ export function showConcentrationMenuIfConcentrating(oldPlayerConfigs, newPlayer
                 removeConcentrationFromPlayerConfigs(newPlayerConfigs);
                 callback();
             } else {
-                const damageTaken = oldHp - newHp;
-            
-                const damageTakenString = "Took <b>" + damageTaken + "</b> damage.";
-                const currentEffect = "Currently concentrating on <b>" + currentEffectWithConcentration.name + "</b>.";
-                const concentrationText = "If you take damage, you must succeed on a Constitution saving throw to maintain Concentration. The DC equals 10 or half the damage taken (round down), whichever number is higher, up to a maximum DC of 30.";
-                
-                const halfDamageTaken = Math.floor(damageTaken / 2);
-                let dc;
-                if (halfDamageTaken < 10) {
-                    dc = 10;
-                } else if (halfDamageTaken > 30) {
-                    dc = 30;
+                // Check if player skips concentration check on damage.
+                const skipConcentrationCheckOnDamage = calculateAspectCollection(newPlayerConfigs, "skipConcentrationCheckOnDamage");
+                if (skipConcentrationCheckOnDamage) {
+                    callback();
                 } else {
-                    dc = halfDamageTaken;
-                }
-
-                const dcString = "Must pass DC " + dc + " Constitution saving throw.";
-
-                const constitutionSavingThrowBonus = calculateAspectCollection(newPlayerConfigs, "constitutionSavingThrow");
-
-                let savingThrowBonusString = addLeadingPlusIfNumericAndPositive(constitutionSavingThrowBonus) + " to Constitution saving throws."
-
-                for (let addendumToShow of addendumsToShowForConstitutionSavingThrows) {
-                    const addendumString = calculateAddendumAspect(newPlayerConfigs, addendumToShow, []);
-                    if (addendumString) {
-                        savingThrowBonusString += "\n\n" + addendumString;
+                    const damageTaken = oldHp - newHp;
+                
+                    const damageTakenString = "Took <b>" + damageTaken + "</b> damage.";
+                    const currentEffect = "Currently concentrating on <b>" + currentEffectWithConcentration.name + "</b>.";
+                    const concentrationText = "If you take damage, you must succeed on a Constitution saving throw to maintain Concentration. The DC equals 10 or half the damage taken (round down), whichever number is higher, up to a maximum DC of 30.";
+                    
+                    const halfDamageTaken = Math.floor(damageTaken / 2);
+                    let dc;
+                    if (halfDamageTaken < 10) {
+                        dc = 10;
+                    } else if (halfDamageTaken > 30) {
+                        dc = 30;
+                    } else {
+                        dc = halfDamageTaken;
                     }
-                }
 
-                const finalQuery = "Was the Constitution saving throw passed?";
-                setCenterScreenMenu({ show: true, menuType: "ConfirmationMenu", data: {
-                    menuTitle: "Maintain Concentration", 
-                    menuText: damageTakenString + "\n\n" + currentEffect + "\n\n" + concentrationText + "\n\n" + dcString + "\n\n" + savingThrowBonusString + "\n\n" + finalQuery, 
-                    buttons: [
-                    {
-                        text: "Yes",
-                        onClick: () => {
-                            callback();
-                        }
-                    },
-                    {
-                        text: "No",
-                        onClick: () => {
-                            newPlayerConfigs.currentStatus.activeEffects = newPlayerConfigs.currentStatus.activeEffects ? [...newPlayerConfigs.currentStatus.activeEffects] : [];
-                            removeConcentrationFromPlayerConfigs(newPlayerConfigs);
-                            callback();
+                    const dcString = "Must pass DC " + dc + " Constitution saving throw.";
+
+                    const constitutionSavingThrowBonus = calculateAspectCollection(newPlayerConfigs, "constitutionSavingThrow");
+
+                    let savingThrowBonusString = addLeadingPlusIfNumericAndPositive(constitutionSavingThrowBonus) + " to Constitution saving throws."
+
+                    for (let addendumToShow of addendumsToShowForConstitutionSavingThrows) {
+                        const addendumString = calculateAddendumAspect(newPlayerConfigs, addendumToShow, []);
+                        if (addendumString) {
+                            savingThrowBonusString += "\n\n" + addendumString;
                         }
                     }
-                ] } });
+
+                    const finalQuery = "Was the Constitution saving throw passed?";
+                    setCenterScreenMenu({ show: true, menuType: "ConfirmationMenu", data: {
+                        menuTitle: "Maintain Concentration", 
+                        menuText: damageTakenString + "\n\n" + currentEffect + "\n\n" + concentrationText + "\n\n" + dcString + "\n\n" + savingThrowBonusString + "\n\n" + finalQuery, 
+                        buttons: [
+                        {
+                            text: "Yes",
+                            onClick: () => {
+                                callback();
+                            }
+                        },
+                        {
+                            text: "No",
+                            onClick: () => {
+                                newPlayerConfigs.currentStatus.activeEffects = newPlayerConfigs.currentStatus.activeEffects ? [...newPlayerConfigs.currentStatus.activeEffects] : [];
+                                removeConcentrationFromPlayerConfigs(newPlayerConfigs);
+                                callback();
+                            }
+                        }
+                    ] } });
+                }
             }
         } else {
             // Our HP is the same or higher... No need for a concentration roll.

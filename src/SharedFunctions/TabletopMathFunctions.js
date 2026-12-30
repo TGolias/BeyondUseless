@@ -519,6 +519,15 @@ export function getBestSpellcastingFeature(playerConfigs) {
     return bestSpellcastingFeature;
 }
 
+export function convertAspectsCollectionToBoolean(aspectCollection) {
+    for (const aspect of aspectCollection) {
+        if (aspect) {
+            return true;
+        }
+    }
+    return false;
+}
+
 export function getHighestLevelSpellSlot(playerConfigs) {
     const spellcastingLevel = getSpellcastingLevel(playerConfigs);
     const pactSlotLevel = getPactSlotLevel(playerConfigs);
@@ -2051,6 +2060,8 @@ export function calculateAspectCollection(playerConfigs, aspectName) {
             return getHighestLevelSpellSlot(playerConfigs);
         case "bestSpellcastingFeature":
             return getBestSpellcastingFeature(playerConfigs);
+        case "skipConcentrationCheckOnDamage":
+            return convertAspectsCollectionToBoolean(calculateAspectCollectionCore(playerConfigs, aspectName));
 
     }
 
@@ -2824,8 +2835,9 @@ export function performDiceRollCalculation(playerConfigs, calculation, parameter
 }
 
 export function computeHighestPossibleDiceRoll(diceObjectWithType) {
-    let total = 0;
+    let maxDiceObject = {};
     for (let diceType of Object.keys(diceObjectWithType)) {
+        let total = 0;
         const diceObject = diceObjectWithType[diceType];
         for (let diceObjectKey of Object.keys(diceObject)) {
             if (diceObjectKey === "static") {
@@ -2841,8 +2853,11 @@ export function computeHighestPossibleDiceRoll(diceObjectWithType) {
                 }
             }
         }
+        if (total) {
+            maxDiceObject[diceType] = { static: total };
+        }        
     }
-    return total;
+    return maxDiceObject;
 }
 
 export function computeAverageDiceRoll(diceObjectWithType) {

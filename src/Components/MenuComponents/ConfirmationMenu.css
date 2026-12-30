@@ -1,18 +1,24 @@
-.confirmationMenuWrapperDiv {
+.confirmationMenuText {
     display: flex;
     flex-direction: column;
+    white-space: pre-line;
     gap: 1em;
+    margin: -0.5em;
+    padding: 0.5em;
+    text-align: center;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.confirmationMenuVertical {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25em;
     text-align: center;
 }
 
-.confirmationMenuText {
-    display: flex;
-    align-items: center;
-    white-space: pre-line;
-    padding-top: 0.5em;
-    width: 100%;
-    text-align: center;
-    justify-content: center;
+.confirmationMenuInnerText {
+    display: block;
 }
 
 .confirmationMenuHorizontal {
@@ -28,10 +34,6 @@
 }
 
 @media only screen and (max-width: 600px) {
-    .confirmationMenuWrapperDiv {
-        height: 100%;
-    }
-
     .confirmationMenuText {
         flex-grow: 1;
     }

@@ -19,7 +19,7 @@ export function UseSpellSlotComponent({spellcastingLevel, minSpellLevel, spellSl
         </div>
         <div style={{display: (minSpellLevel ? "flex" : "none")}} className="useSpellSlotCastingHorizontal">
             <div style={{display: (spellcastingLevel > 0 || pactSlotsRemaining > 0 ? "flex" : "none")}} className="useSpellSlotVertical">
-                <div>Cast LVL</div>
+                <div>Slot LVL</div>
                 <div className="useSpellSlotHorizontal">
                     <CircleButton text={"-"} onClickHandler={() => {menuStateChangeHandler(menuConfig, "useSpellSlotLevel", menuConfig.useSpellSlotLevel - 1)}} disabled={spellcastingLevel == 0 || menuConfig.usePactSlot || menuConfig.useFreeUse || menuConfig.useRitual || menuConfig.useSpellSlotLevel <= minSpellLevel}></CircleButton>
                     <div>{(menuConfig.useFreeUse ? "F" : (menuConfig.useRitual ? "R" : (menuConfig.usePactSlot ? "P" : menuConfig.useSpellSlotLevel)))}</div>

@@ -14,12 +14,10 @@ export function ConfirmationMenu({menuConfig}) {
     const formattedText = parseStringForBoldMarkup(menuConfig.menuText);
 
     return (<>
-        <div className="confirmationMenuWrapperDiv">
-            <div className="confirmationMenuText">
-                <div>{formattedText}</div>
-            </div>
-            <div className="centerMenuSeperator"></div>
-            <div className="confirmationMenuHorizontal">{buttons}</div>
+        <div className="confirmationMenuVertical confirmationMenuText">
+            <div className="confirmationMenuInnerText">{formattedText}</div>
         </div>
+        <div className="centerMenuSeperator"></div>
+        <div className="confirmationMenuHorizontal">{buttons}</div>
     </>);
 }
