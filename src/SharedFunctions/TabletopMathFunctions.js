@@ -528,6 +528,16 @@ export function convertAspectsCollectionToBoolean(aspectCollection) {
     return false;
 }
 
+export function convertAspectsCollectionToNumber(aspectCollection) {
+    let total = 0;
+    for (const aspect of aspectCollection) {
+        if (aspect) {
+            total += aspect;
+        }
+    }
+    return total;
+}
+
 export function getHighestLevelSpellSlot(playerConfigs) {
     const spellcastingLevel = getSpellcastingLevel(playerConfigs);
     const pactSlotLevel = getPactSlotLevel(playerConfigs);
@@ -2062,7 +2072,10 @@ export function calculateAspectCollection(playerConfigs, aspectName) {
             return getBestSpellcastingFeature(playerConfigs);
         case "skipConcentrationCheckOnDamage":
             return convertAspectsCollectionToBoolean(calculateAspectCollectionCore(playerConfigs, aspectName));
-
+        case "freeMetamagicUsesPerTurn":
+            return convertAspectsCollectionToNumber(calculateAspectCollectionCore(playerConfigs, aspectName));
+        case "freeMetamagic":
+            return convertAspectsCollectionToBoolean(calculateAspectCollectionCore(playerConfigs, aspectName));
     }
 
     if (aspectName.startsWith("classLevel")) {

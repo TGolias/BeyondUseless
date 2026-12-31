@@ -1,6 +1,6 @@
 import React from "react";
 import './MetamagicComponent.css'
-import { calculateDuration, calculateMetamagicLimit, calculateRange, findResourceFromAllResources, performBooleanCalculation } from "../../SharedFunctions/TabletopMathFunctions";
+import { calculateAspectCollection, calculateDuration, calculateMetamagicLimit, calculateRange, findResourceFromAllResources, performBooleanCalculation } from "../../SharedFunctions/TabletopMathFunctions";
 import { RetroButton } from "../SimpleComponents/RetroButton";
 import { getNameDictionaryForCollection } from "../../Collections";
 
@@ -22,6 +22,11 @@ export function MetamagicComponent({playerConfigs, metamagicOptions, menuConfig,
 
             const metamagicLimit = calculateMetamagicLimit(playerConfigs);
 
+            const freeMetamagic = calculateAspectCollection(playerConfigs, "freeMetamagic");
+            const freeMetamagicUsesPerTurn = calculateAspectCollection(playerConfigs, "freeMetamagicUsesPerTurn");
+
+            const freeMetamagicUsesRemaining = freeMetamagicUsesPerTurn - (menuConfig.freeMetamagicIndexes ? Object.keys(menuConfig.freeMetamagicIndexes).length : 0);
+
             let anyMetamagic = false;
             let metamagicUsesSoFar = 0;
             let metamagicPointsThatWillBeRemaining = sorceryPoints.remainingUses;
@@ -33,11 +38,27 @@ export function MetamagicComponent({playerConfigs, metamagicOptions, menuConfig,
 
                         const dndMetamagic = metamagicMap[additionalEffect.name];
                         metamagicUsesSoFar += dndMetamagic.metamagicPerSpellCost;
-                        metamagicPointsThatWillBeRemaining -= dndMetamagic.cost;
 
-                        metamagicRows.push(<>
-                            <div>{rightTriangleUnicode}{dndMetamagic.name}: -{dndMetamagic.cost}</div>
-                        </>);
+                        let cost = dndMetamagic.cost;
+                        if (freeMetamagic || (menuConfig.freeMetamagicIndexes && menuConfig.freeMetamagicIndexes[i])) {
+                            cost = 0;
+                        }
+
+                        metamagicPointsThatWillBeRemaining -= cost;
+
+                        if (freeMetamagicUsesRemaining && !freeMetamagic) {
+                            metamagicRows.push(<>
+                                <div className="metamagicComponentRow">{rightTriangleUnicode}{dndMetamagic.name}: -{cost} or<RetroButton text={"Free"} onClickHandler={() => {
+                                    const newFreeMetamagicIndexes = menuConfig.freeMetamagicIndexes ? {...menuConfig.freeMetamagicIndexes} : {};
+                                    newFreeMetamagicIndexes[i] = true;
+                                    menuStateChangeHandler(menuConfig, "freeMetamagicIndexes", newFreeMetamagicIndexes);
+                                }} showTriangle={false} disabled={false}></RetroButton></div>
+                            </>);
+                        } else {
+                            metamagicRows.push(<>
+                                <div className="metamagicComponentRow">{rightTriangleUnicode}{dndMetamagic.name}: -{cost}</div>
+                            </>);
+                        }
                     }
                 }
             }
@@ -56,7 +77,7 @@ export function MetamagicComponent({playerConfigs, metamagicOptions, menuConfig,
                 const dndMetamagicOptions = metamagicOptions.map(metamagicOption => metamagicMap[metamagicOption]);
                 const filteredMetamagicNames = dndMetamagicOptions.filter(dndMetamagicOption => {
                     if (dndMetamagicOption) {
-                        if (menuConfig.additionalEffects && menuConfig.additionalEffects.length > 0 && menuConfig.additionalEffects.some(x => x.type === "metamagic" && x.name === dndMetamagicOption.name)) {
+                        if (!dndMetamagicOption.multipleUses && menuConfig.additionalEffects && menuConfig.additionalEffects.length > 0 && menuConfig.additionalEffects.some(x => x.type === "metamagic" && x.name === dndMetamagicOption.name)) {
                             // This one has already been selected.
                             return false;
                         }
