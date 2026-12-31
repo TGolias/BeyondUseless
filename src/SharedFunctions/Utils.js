@@ -191,3 +191,7 @@ export function deepCloneToMakeChange(currentState, pathToProperty, newValue) {
       newPropertyObject[totalPath[totalPath.length - 1]] = newValue;
     }
 }
+
+export function generateRandomDieNumber(numberOfSides) {
+    return Math.floor((Math.random() * numberOfSides)) + 1;
+}

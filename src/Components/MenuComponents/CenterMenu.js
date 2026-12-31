@@ -35,6 +35,7 @@ import { MoveItemsMenu } from "./MoveItemsMenu";
 import { TransferItemsMenu } from "./TransferItemsMenu";
 import { ResourcesMenu } from "./ResourcesMenu";
 import { AccessibilityMenu } from "./AccessibilityMenu";
+import { DiceRollerMenu } from "./DiceRollerMenu";
 
 const menuCollection = {
     HealthMenu: {
@@ -93,6 +94,25 @@ const menuCollection = {
         },
         createMenuLayout: (sessionId, playerConfigs, setCenterScreenMenu, addToMenuStack, inputChangeHandler, menuConfig, menuStateChangeHandler, showDeathScreen, loadCharacter) => {
             return (<><ConfirmationMenu menuConfig={menuConfig}></ConfirmationMenu></>);
+        }
+    },
+    DiceRollerMenu: {
+        createMenuTitle: (playerConfigs, data, menuConfig) => {
+            return (<>
+                <div className="menuTitleBarTitle">{data.menuTitle}</div>
+            </>)
+        },
+        createDefaultMenuConfig: (playerConfigs, data) => {
+
+            const newSpellMenu = {};
+            newSpellMenu.menuTitle = data.menuTitle;
+            newSpellMenu.rollTitle = data.rollTitle;
+            newSpellMenu.diceObject = data.diceObject;
+            newSpellMenu.allDieRolls = [];
+            return newSpellMenu;
+        },
+        createMenuLayout: (sessionId, playerConfigs, setCenterScreenMenu, addToMenuStack, inputChangeHandler, menuConfig, menuStateChangeHandler, showDeathScreen, loadCharacter) => {
+            return (<><DiceRollerMenu setCenterScreenMenu={setCenterScreenMenu} menuConfig={menuConfig} menuStateChangeHandler={menuStateChangeHandler}></DiceRollerMenu></>);
         }
     },
     SpellMenu: {

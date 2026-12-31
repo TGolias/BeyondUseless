@@ -966,6 +966,21 @@ export function calculateUnarmedAttackBonus(playerConfigs, additionalEffects) {
 }
 
 export function calculateUnarmedDamage(playerConfigs) {
+    const attackDamage = calculateUnarmedDamageAsDiceObject(playerConfigs);
+    return convertUnarmedDiceRollIntoDamage(attackDamage);
+}
+
+export function convertUnarmedDiceRollIntoDamage(damageRoll) {
+    const calculationString = convertDiceRollWithTypeToValue(damageRoll);
+    if (!calculationString || calculationString.startsWith("-")) {
+        // One should be the lowest damage
+        return "1 Bludgeoning";
+    }
+
+    return calculationString;
+}
+
+export function calculateUnarmedDamageAsDiceObject(playerConfigs) {
     // By default the unarmed attack base is 1.
     let highestUnarmedAverage = 1;
     let highestUnarmedAttack = createDiceObjectWithType({ static: 1 }, "Bludgeoning");
@@ -1045,13 +1060,7 @@ export function calculateUnarmedDamage(playerConfigs) {
         attackDamage = addDiceObjectsWithTypeTogether(attackDamage, unarmedDamageBonus);
     });
 
-    const calculationString = convertDiceRollWithTypeToValue(attackDamage);
-    if (!calculationString || calculationString.startsWith("-")) {
-        // One should be the lowest damage
-        return "1 Bludgeoning";
-    }
-
-    return calculationString;
+    return attackDamage;
 }
 
 export function calculateUnarmedAttackDC(playerConfigs) {
@@ -1279,7 +1288,20 @@ export function calculateWeaponAttackBonus(playerConfigs, weapon, isThrown, addi
     return { amount, addendum };
 }
 
+export function convertDiceRollIntoDamage(damageRoll) {
+    const finalDamage = convertDiceRollWithTypeToValue(damageRoll);
+    if (!finalDamage) {
+        return 0;
+    }
+    return finalDamage;
+}
+
 export function calculateWeaponDamage(playerConfigs, weapon, isThrown, isExtraLightAttack, isExtraCleaveAttack, additionalEffects = []) {
+    let damage = calculateWeaponDamageAsDiceObject(playerConfigs, weapon, isThrown, isExtraLightAttack, isExtraCleaveAttack, additionalEffects = []);
+    return convertDiceRollIntoDamage(damage);
+}
+
+export function calculateWeaponDamageAsDiceObject(playerConfigs, weapon, isThrown, isExtraLightAttack, isExtraCleaveAttack, additionalEffects = []) {
     let damage = undefined;
     if (weapon.properties && weapon.properties.includes("Versatile")) {
         // Check if they can actually two-hand the weapon. They need an open hand to be able to use for it.
@@ -1385,11 +1407,7 @@ export function calculateWeaponDamage(playerConfigs, weapon, isThrown, isExtraLi
         damage = addDiceObjectsWithTypeTogether(damage, additionalWeaponDamage);
     }
 
-    const finalDamage = convertDiceRollWithTypeToValue(damage);
-    if (!finalDamage) {
-        return 0;
-    }
-    return finalDamage;
+    return damage;
 }
 
 export function calculateSpellAttack(playerConfigs, additionalEffects, spell, isSpell, slotLevel) {
@@ -1539,10 +1557,20 @@ export function calculateSpellSaveDC(playerConfigs, additionalEffects, spell, is
 }
 
 export function calculateOtherSpellAspect(playerConfigs, spell, slotLevel, aspectName, aspectBonusName, additionalEffects, additionalParams = undefined) {
-    return calculateOtherSpellAspectFromCalculation(playerConfigs, spell, slotLevel, aspectName, spell[aspectName].calculation, aspectBonusName, additionalEffects, additionalParams);
+    const spellAspect = calculateOtherSpellAspectFromCalculationAsDiceObject(playerConfigs, spell, slotLevel, aspectName, spell[aspectName].calculation, aspectBonusName, additionalEffects, additionalParams);
+    return convertDiceRollIntoDamage(spellAspect);
+}
+
+export function calculateOtherSpellAspectAsDiceObject(playerConfigs, spell, slotLevel, aspectName, aspectBonusName, additionalEffects, additionalParams = undefined) {
+    return calculateOtherSpellAspectFromCalculationAsDiceObject(playerConfigs, spell, slotLevel, aspectName, spell[aspectName].calculation, aspectBonusName, additionalEffects, additionalParams);
 }
 
 export function calculateOtherSpellAspectFromCalculation(playerConfigs, spell, slotLevel, aspectName, aspectCalculation, aspectBonusName, additionalEffects, additionalParams = undefined) {
+    const spellAspect = calculateOtherSpellAspectFromCalculationAsDiceObject(playerConfigs, spell, slotLevel, aspectName, aspectCalculation, aspectBonusName, additionalEffects, additionalParams);
+    return convertDiceRollIntoDamage(spellAspect);
+}
+
+function calculateOtherSpellAspectFromCalculationAsDiceObject(playerConfigs, spell, slotLevel, aspectName, aspectCalculation, aspectBonusName, additionalEffects, additionalParams = undefined) {
     let playerConfigsToUse = playerConfigs;
     let spellToUse = spell;
     if (spell.feature.spellcasting.fromParentFeature) {
@@ -1606,12 +1634,10 @@ export function calculateOtherSpellAspectFromCalculation(playerConfigs, spell, s
         }  
     });
 
-    const amount = convertDiceRollWithTypeToValue(spellAspect);
-    if (!amount) {
-        return 0;
-    }
-    return amount;
+    return spellAspect;
 }
+
+
 
 export function calculateOtherFeatureActionAspect(playerConfigs, featureAction, aspectName, aspectBonusName, additionalEffects, additionalParams = undefined) {
     // Start with the feature action's calculation... unless that feature action aspect isn't there... (such as in the case of types being added using featureActionAdditionalTypes), in which case start with an empty dice object.

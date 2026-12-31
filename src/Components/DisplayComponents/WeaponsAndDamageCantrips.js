@@ -2,7 +2,7 @@ import React from 'react';
 import './WeaponsAndDamageCantrips.css';
 import { getCollection, getNameDictionaryForCollection } from '../../Collections';
 import { addLeadingPlusIfNumericAndPositive } from '../../SharedFunctions/Utils';
-import { calculateAttackRollForAttackRollType, calculateOtherSpellAspect, calculateSpellSaveDC, calculateUnarmedAttackBonus, calculateUnarmedAttackDC, calculateUnarmedDamage, calculateWeaponAttackBonus, calculateWeaponDamage, getAllSpellcastingFeatures, getAllSpells, getItemFromItemTemplate, performBooleanCalculation } from '../../SharedFunctions/TabletopMathFunctions';
+import { calculateAttackRollForAttackRollType, calculateOtherSpellAspectAsDiceObject, calculateSpellSaveDC, calculateUnarmedAttackBonus, calculateUnarmedAttackDC, calculateUnarmedDamageAsDiceObject, calculateWeaponAttackBonus, calculateWeaponDamageAsDiceObject, convertDiceRollIntoDamage, convertUnarmedDiceRollIntoDamage, getAllSpellcastingFeatures, getAllSpells, performBooleanCalculation } from '../../SharedFunctions/TabletopMathFunctions';
 import { GetEquippedItemsWithIndexAndPaths, GetOpenHands } from '../../SharedFunctions/EquipmentFunctions';
 import { RetroButton } from '../SimpleComponents/RetroButton';
 import { playAudio } from '../../SharedFunctions/AudioFunctions';
@@ -19,7 +19,8 @@ const rows = [
         calculateCantripValue: (playerConfigs, dndCantrip) => {
             return dndCantrip.name;
         },
-        addClass: "firstCol"
+        addClass: "firstCol",
+        clickAction: "Inspect",
     },
     {
         name: "Atk/DC",
@@ -44,26 +45,41 @@ const rows = [
                 const attack = calculateAttackRollForAttackRollType(playerConfigs, [], dndCantrip, true, 0, dndCantrip.attackRollType);
                 return addLeadingPlusIfNumericAndPositive(attack.amount);
             }
-        }
+        },
+        clickAction: "Inspect",
     },
     {
         name: "Damage",
         calculateUnarmedStrikeValue: (playerConfigs, unarmedStrike) => {
             if (unarmedStrike.type.includes("damage")) {
-                const amount = calculateUnarmedDamage(playerConfigs);
+                const amount = calculateUnarmedDamageAsDiceObject(playerConfigs);
                 return amount;
+            } else {
+                return undefined;
             }
-            return "";
         },
         calculateWeaponValue: (playerConfigs, playerItem, weapon, isThrown, weaponAttackCantrip) => {
-            const amount = calculateWeaponDamage(playerConfigs, weapon, isThrown, false, false, weaponAttackCantrip ? [{ type: "spell", name: weaponAttackCantrip.name, path: "weaponAttack" }] : []);
+            const amount = calculateWeaponDamageAsDiceObject(playerConfigs, weapon, isThrown, false, false, weaponAttackCantrip ? [{ type: "spell", name: weaponAttackCantrip.name, path: "weaponAttack" }] : []);
             return amount;
         },
         calculateCantripValue: (playerConfigs, dndCantrip) => {
-            const amount = calculateOtherSpellAspect(playerConfigs, dndCantrip, 0, "damage", "spellDamageBonus", []);
+            const amount = calculateOtherSpellAspectAsDiceObject(playerConfigs, dndCantrip, 0, "damage", "spellDamageBonus", []);
             return amount;
         },
-        addClass: "lastCol"
+        convertFromDiceRollUnarmed: (diceObject) => {
+            if (diceObject) {
+                return convertUnarmedDiceRollIntoDamage(diceObject);
+            }
+            return "";
+        },
+        convertFromDiceRollWeapon: (diceObject) => {
+            return convertDiceRollIntoDamage(diceObject);;
+        },
+        convertFromDiceRollCantrip: (diceObject) => {
+            return convertDiceRollIntoDamage(diceObject);
+        },
+        addClass: "lastCol",
+        clickAction: "RollForDamage",
     },
 ];
 
@@ -97,7 +113,12 @@ export function WeaponsAndDamageCantrips({playerConfigs, setCenterScreenMenu}) {
         if (unarmedStrike.name !== "Unarmed Strike: Grapple" || hasAtLeastOneOpenHand) {
             hasWeapons = true;
             for (let row of rows) {
-                weaponOrDamageCantripRows.push(<div onClick={() => openMenuForUnarmedStrike(unarmedStrike, setCenterScreenMenu)} className={row.addClass ? "weaponOrDamageCantripRow " + row.addClass : "weaponOrDamageCantripRow"}>{row.calculateUnarmedStrikeValue(playerConfigs, unarmedStrike)}</div>)
+                const rowValue = row.calculateUnarmedStrikeValue(playerConfigs, unarmedStrike);
+                let rowString = rowValue;
+                if (row.convertFromDiceRollUnarmed) {
+                    rowString = row.convertFromDiceRollUnarmed(rowValue);
+                }
+                weaponOrDamageCantripRows.push(<div onClick={() => openMenuForUnarmedStrike(row.clickAction, rowValue, unarmedStrike, setCenterScreenMenu)} className={row.addClass ? "weaponOrDamageCantripRow " + row.addClass : "weaponOrDamageCantripRow"}>{rowString}</div>)
             }
         }
     }
@@ -121,7 +142,12 @@ function pushCantripRowIfDamage(playerConfigs, weaponOrDamageCantripRows, itemNa
             processAllWeapons(playerConfigs, itemName2Item, dndcantrip, weaponOrDamageCantripRows, setCenterScreenMenu);
         } else {
             for (let row of rows) {
-                weaponOrDamageCantripRows.push(<div onClick={() => openMenuForSpell(dndcantrip, setCenterScreenMenu)} className={row.addClass ? "weaponOrDamageCantripRow " + row.addClass : "weaponOrDamageCantripRow"}>{row.calculateCantripValue(playerConfigs, dndcantrip)}</div>)
+                const rowValue = row.calculateCantripValue(playerConfigs, dndcantrip);
+                let rowString = rowValue;
+                if (row.convertFromDiceRollCantrip) {
+                    rowString = row.convertFromDiceRollCantrip(rowValue);
+                }
+                weaponOrDamageCantripRows.push(<div onClick={() => openMenuForSpell(row.clickAction, rowValue, dndcantrip, setCenterScreenMenu)} className={row.addClass ? "weaponOrDamageCantripRow " + row.addClass : "weaponOrDamageCantripRow"}>{rowString}</div>)
             }
             return true;
         }
@@ -150,14 +176,24 @@ function processAllWeapons(playerConfigs, itemName2Item, weaponAttackCantrip, we
             // Weapons that are "Ranged" and "Thrown" are thrown only. That is the only group that we do not do the non-thrown calculation for.
             if (!(dndItem.weaponRange == "Ranged" && dndItem.properties.includes("Thrown"))) {
                 for (let row of rows) {
-                    weaponOrDamageCantripRows.push(<div onClick={() => openMenuForItem(dndItem, weaponAttackCantrip, itemWithIndexAndPath.index, itemWithIndexAndPath.pathToItem, setCenterScreenMenu)} className={row.addClass ? "weaponOrDamageCantripRow " + row.addClass : "weaponOrDamageCantripRow"}>{row.calculateWeaponValue(playerConfigs, itemWithIndexAndPath.playerItem, dndItem, false, weaponAttackCantrip)}</div>)
+                    const rowValue = row.calculateWeaponValue(playerConfigs, itemWithIndexAndPath.playerItem, dndItem, false, weaponAttackCantrip);
+                    let rowString = rowValue;
+                    if (row.convertFromDiceRollWeapon) {
+                        rowString = row.convertFromDiceRollWeapon(rowValue);
+                    }
+                    weaponOrDamageCantripRows.push(<div onClick={() => openMenuForItem(row.clickAction, rowValue, dndItem, weaponAttackCantrip, itemWithIndexAndPath.index, itemWithIndexAndPath.pathToItem, setCenterScreenMenu)} className={row.addClass ? "weaponOrDamageCantripRow " + row.addClass : "weaponOrDamageCantripRow"}>{rowString}</div>)
                 }
             }
 
             // If the Weapon is thrown, we do a different calculation for it because the numbers could come out differently based on Fighting Style and other aspects.
             if (dndItem.properties.includes("Thrown")) {
                 for (let row of rows) {
-                    weaponOrDamageCantripRows.push(<div onClick={() => openMenuForItem(dndItem, weaponAttackCantrip, itemWithIndexAndPath.index, itemWithIndexAndPath.pathToItem, setCenterScreenMenu)} className={row.addClass ? "weaponOrDamageCantripRow " + row.addClass : "weaponOrDamageCantripRow"}>{row.calculateWeaponValue(playerConfigs, itemWithIndexAndPath.playerItem, dndItem, true, weaponAttackCantrip)}</div>)
+                    const rowValue = row.calculateWeaponValue(playerConfigs, itemWithIndexAndPath.playerItem, dndItem, true, weaponAttackCantrip);
+                    let rowString = rowValue;
+                    if (row.convertFromDiceRollWeapon) {
+                        rowString = row.convertFromDiceRollWeapon(rowValue);
+                    }
+                    weaponOrDamageCantripRows.push(<div onClick={() => openMenuForItem(row.clickAction, rowValue, dndItem, weaponAttackCantrip, itemWithIndexAndPath.index, itemWithIndexAndPath.pathToItem, setCenterScreenMenu)} className={row.addClass ? "weaponOrDamageCantripRow " + row.addClass : "weaponOrDamageCantripRow"}>{rowString}</div>)
                 }
             }
         }
@@ -165,17 +201,43 @@ function processAllWeapons(playerConfigs, itemName2Item, weaponAttackCantrip, we
     return hasWeapons;
 }
 
-function openMenuForSpell(dndcantrip, setCenterScreenMenu) {
-    playAudio("menuaudio");
-    setCenterScreenMenu({ show: true, menuType: "SpellMenu", data: { menuTitle: dndcantrip.name, spell: dndcantrip } });
+function openMenuForSpell(menuType, rowValue, dndcantrip, setCenterScreenMenu) {
+    switch (menuType) {
+        case "Inspect":
+            playAudio("menuaudio");
+            setCenterScreenMenu({ show: true, menuType: "SpellMenu", data: { menuTitle: dndcantrip.name, spell: dndcantrip } });
+            break;
+        case "RollForDamage":
+            playAudio("dicerollstartaudio");
+            setCenterScreenMenu({ show: true, menuType: "DiceRollerMenu", data: { menuTitle: "Roll for Damage!", rollTitle: dndcantrip.name, diceObject: rowValue } });
+            break;
+    }
+    
 }
 
-function openMenuForItem(dndItem, weaponAttackCantrip, itemIndex, pathToProperty, setCenterScreenMenu) {
-    playAudio("menuaudio");
-    setCenterScreenMenu({ show: true, menuType: "ItemMenu", data: { menuTitle: dndItem.name, item: dndItem, itemIndex: itemIndex, pathToProperty: pathToProperty, additionalEffects: (weaponAttackCantrip ? [{ type: "spell", name: weaponAttackCantrip.name, path: "weaponAttack" }] : []) } });
+function openMenuForItem(menuType, rowValue, dndItem, weaponAttackCantrip, itemIndex, pathToProperty, setCenterScreenMenu) {
+    switch (menuType) {
+        case "Inspect":
+            playAudio("menuaudio");
+            setCenterScreenMenu({ show: true, menuType: "ItemMenu", data: { menuTitle: dndItem.name, item: dndItem, itemIndex: itemIndex, pathToProperty: pathToProperty, additionalEffects: (weaponAttackCantrip ? [{ type: "spell", name: weaponAttackCantrip.name, path: "weaponAttack" }] : []) } });
+            break;
+        case "RollForDamage":
+            playAudio("dicerollstartaudio");
+            setCenterScreenMenu({ show: true, menuType: "DiceRollerMenu", data: { menuTitle: "Roll for Damage!", rollTitle: dndItem.name, diceObject: rowValue } });
+            break;
+    }
+    
 }
 
-function openMenuForUnarmedStrike(dndUnarmedStrike, setCenterScreenMenu) {
-    playAudio("menuaudio");
-    setCenterScreenMenu({ show: true, menuType: "UnarmedStrikeMenu", data: { menuTitle: dndUnarmedStrike.name, unarmedStrike: dndUnarmedStrike } });
+function openMenuForUnarmedStrike(menuType, rowValue, dndUnarmedStrike, setCenterScreenMenu) {
+    switch (menuType) {
+        case "Inspect":
+            playAudio("menuaudio");
+            setCenterScreenMenu({ show: true, menuType: "UnarmedStrikeMenu", data: { menuTitle: dndUnarmedStrike.name, unarmedStrike: dndUnarmedStrike } });
+            break;
+        case "RollForDamage":
+            playAudio("dicerollstartaudio");
+            setCenterScreenMenu({ show: true, menuType: "DiceRollerMenu", data: { menuTitle: "Roll for Damage!", rollTitle: dndUnarmedStrike.name, diceObject: rowValue } });
+            break;
+    }
 }
