@@ -1,27 +1,26 @@
-import React, { useEffect, useRef } from "react";
+import React, { useCallback, useEffect, useRef } from "react";
 import './DiceRollerMenu.css';
 import { RetroButton } from "../SimpleComponents/RetroButton";
 import { playAudio, playLoopingAudio, stopLoopingAudio } from "../../SharedFunctions/AudioFunctions";
 import { Die } from "../SimpleComponents/Die";
 import { generateRandomDieNumber, isObject } from "../../SharedFunctions/Utils";
 
+let animationFrameId = undefined;
 const updateFramesToSkip = 3;
 
 export function DiceRollerMenu({menuConfig, setCenterScreenMenu, menuStateChangeHandler}) {
-    playLoopingAudio("dicerollloopaudio");
-    
     const diceHolders = [];
-    const diceElementRefs = [];
+    const diceElementRef = useRef([]);
     const numberOfSidesArray = [];
 
     const totals = [];
     const totalElementRefs = [];
-    const newTypeIndexes = [];
+
+    const otherText = [];
 
     if (isObject(menuConfig.diceObject)) {
         const diceTypes = Object.keys(menuConfig.diceObject);
         for (let diceTypeIndex = 0; diceTypeIndex < diceTypes.length; diceTypeIndex++) {
-            newTypeIndexes.push(diceElementRefs.length);
             const diceType = diceTypes[diceTypeIndex];
             let total = 0;
             const diceToRoll = [];
@@ -47,17 +46,21 @@ export function DiceRollerMenu({menuConfig, setCenterScreenMenu, menuStateChange
                     if (diceObjectValue !== 0) {
                         if (diceObjectKey.startsWith("d")) {
                             const dieNumber = parseInt(diceObjectKey.substring(1));
-                            for (let i = 0; i < diceObjectValue; i++) {
-                                const diceElementRef = useRef(null);
-                                diceElementRefs.push(diceElementRef);
+                            let numberofDice = diceObjectValue;
+                            if (menuConfig.criticalHit) {
+                                numberofDice *= 2;
+                            }
+                            for (let i = 0; i < numberofDice; i++) {
+                                const elementIndex = numberOfSidesArray.length;
+                                const setElementRef = (node) => { diceElementRef.current[elementIndex] = node; };
                                 numberOfSidesArray.push(dieNumber);
 
                                 if (diceToRoll.length > 0) {
                                     diceToRoll.push(<span>+</span>);
                                 }
-                                diceToRoll.push(<Die numberOfSides={dieNumber} isCurrentlySelected={false} diceElementRef={diceElementRef}></Die>);
-                                if (diceElementRef && diceElementRef.current && diceElementRef.current.getAttribute("aria-value")) {
-                                    const valueSet = diceElementRef.current.getAttribute("aria-value");
+                                diceToRoll.push(<Die numberOfSides={dieNumber} isCurrentlySelected={false} diceElementRef={setElementRef} onClickHandler={() => rollADie(menuConfig, menuStateChangeHandler, diceElementRef, numberOfSidesArray)}></Die>);
+                                if (diceElementRef && diceElementRef.current && diceElementRef.current.length && diceElementRef.current[elementIndex] && diceElementRef.current[elementIndex].getAttribute("aria-value")) {
+                                    const valueSet = diceElementRef.current[elementIndex].getAttribute("aria-value");
                                     total += parseInt(valueSet);
                                 }
                             }
@@ -80,54 +83,76 @@ export function DiceRollerMenu({menuConfig, setCenterScreenMenu, menuStateChange
             totalElementRefs.push(totalElementRef);
         }
 
-        setUpAnimationEffect(diceElementRefs, totalElementRefs, numberOfSidesArray);
+        if (!menuConfig.criticalHit && menuConfig.allDieRolls.length === 0) {
+            otherText.push(<>
+                <div className="diceRollerMenuDiceHolder">
+                    <RetroButton text={"Critical Hit?"} onClickHandler={() => {
+                        if (animationFrameId) {
+                            cancelAnimationFrame(animationFrameId);
+                        }
+                        menuStateChangeHandler(menuConfig, "criticalHit", true);
+                    }} showTriangle={false} disabled={false}></RetroButton>
+                </div>
+            </>)
+        }
+
+        setUpDiceScamblingEffect(diceElementRef, totalElementRefs, numberOfSidesArray);
     }
 
     return (<>
-        <div className="diceRollerMenuVertical diceRollerMenuText" onClick={() => rollADie(menuConfig, menuStateChangeHandler, diceElementRefs, numberOfSidesArray)}>
+        <div className="diceRollerMenuVertical diceRollerMenuText">
             <div className="diceRollerMenuTitle"><b>{menuConfig.rollTitle}</b></div>
+            <br></br>
             {diceHolders}
+            <br></br>
             {totals}
+            <br></br>
+            {otherText}
         </div>
         <div className="centerMenuSeperator"></div>
         <div className="diceRollerMenuHorizontal">
             <RetroButton text={"OK"} onClickHandler={() => {
                 stopLoopingAudio("dicerollloopaudio");
                 setCenterScreenMenu({ show: false, menuType: undefined, data: undefined })
-            }} showTriangle={false} disabled={menuConfig.allDieRolls.length < diceElementRefs.length}></RetroButton>
+            }} showTriangle={false} disabled={menuConfig.allDieRolls.length < numberOfSidesArray.length}></RetroButton>
         </div>
     </>);
 }
 
-function setUpAnimationEffect(diceElementRefs, totalElementRefs, numberOfSidesArray) {
+function setUpDiceScamblingEffect(diceElementRef, totalElementRefs, numberOfSidesArray) {
     useEffect(() => {
-        let animationFrameId;
+        playLoopingAudio("dicerollloopaudio");
         const scrabledNumbersArray = []
-        for (let i = 0; i < diceElementRefs.length; i++) {
+        for (let i = 0; i < numberOfSidesArray.length; i++) {
             const scrambledNumbersSequence = generateScrambledNumberSequence(numberOfSidesArray[i]);
             scrabledNumbersArray.push(scrambledNumbersSequence);
         }
 
         const update = () => {
             let allValuesSet = true;
-            for (let i = 0; i < diceElementRefs.length; i++) {
-                const diceElementRef = diceElementRefs[i];
-                if (diceElementRef.current) {
-                    const value = diceElementRef.current.getAttribute("aria-value");
+            for (let i = 0; i < numberOfSidesArray.length; i++) {
+                if (i >= diceElementRef.current.length) {
+                    // All Dice Element Refs aren't set yet.
+                    allValuesSet = false;
+                    break;
+                }
+                const singleDiceElementRef = diceElementRef.current[i];
+                if (singleDiceElementRef) {
+                    const value = singleDiceElementRef.getAttribute("aria-value");
                     if (value) {
-                         diceElementRef.current.textContent = value;
+                         singleDiceElementRef.textContent = value;
                     } else {
                         allValuesSet = false;
-                        const currentFrame = parseInt(diceElementRef.current.getAttribute("aria-frame") ?? 0);
+                        const currentFrame = parseInt(singleDiceElementRef.getAttribute("aria-frame") ?? 0);
                         if (currentFrame === 0) {
                             const scrambledNumbersSequence = scrabledNumbersArray[i];
-                            const currentScrambledNumberIndex = parseInt(diceElementRef.current.getAttribute("aria-index") ?? 0);
-                            diceElementRef.current.textContent = scrambledNumbersSequence[currentScrambledNumberIndex];
+                            const currentScrambledNumberIndex = parseInt(singleDiceElementRef.getAttribute("aria-index") ?? 0);
+                            singleDiceElementRef.textContent = scrambledNumbersSequence[currentScrambledNumberIndex];
                             const nextIndex = (currentScrambledNumberIndex + 1) % scrambledNumbersSequence.length;
-                            diceElementRef.current.setAttribute("aria-index", nextIndex);
+                            singleDiceElementRef.setAttribute("aria-index", nextIndex);
                         }
                         const nextFrame = (currentFrame + 1) % (updateFramesToSkip + 1);
-                        diceElementRef.current.setAttribute("aria-frame", nextFrame);
+                        singleDiceElementRef.setAttribute("aria-frame", nextFrame);
                     }
                 } else {
                     allValuesSet = false;
@@ -148,21 +173,21 @@ function setUpAnimationEffect(diceElementRefs, totalElementRefs, numberOfSidesAr
             stopLoopingAudio("dicerollloopaudio");
             cancelAnimationFrame(animationFrameId);
         }
-    }, []);
+    }, numberOfSidesArray);
 }
 
-function rollADie(menuConfig, menuStateChangeHandler, diceElementRefs, numberOfSidesArray) {
-    if (diceElementRefs.length) {
+function rollADie(menuConfig, menuStateChangeHandler, diceElementRef, numberOfSidesArray) {
+    if (diceElementRef && diceElementRef.current && diceElementRef.current.length) {
         const newDieRolls = [...menuConfig.allDieRolls]
         let nextIndex = menuConfig.allDieRolls.length;
-        if (nextIndex < diceElementRefs.length) {
+        if (nextIndex < diceElementRef.current.length) {
             playAudio("dicerollhitaudio");
             
             const randomNumber = generateRandomDieNumber(numberOfSidesArray[nextIndex]);
             newDieRolls.push(randomNumber);
 
-            diceElementRefs[nextIndex].current.textContent = randomNumber;
-            diceElementRefs[nextIndex].current.setAttribute("aria-value", randomNumber);
+            diceElementRef.current[nextIndex].textContent = randomNumber;
+            diceElementRef.current[nextIndex].setAttribute("aria-value", randomNumber);
 
             menuStateChangeHandler(menuConfig, "allDieRolls", newDieRolls);
         }
