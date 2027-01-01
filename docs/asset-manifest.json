@@ -1,15 +1,15 @@
 {
   "files": {
     "main.css": "./static/css/main.52417297.css",
-    "main.js": "./static/js/main.8136d057.js",
+    "main.js": "./static/js/main.88e33d2f.js",
     "static/media/OptimusPrinceps.ttf": "./static/media/OptimusPrinceps.20e6750830b534d901f0.ttf",
     "static/media/font-of-the-mans.ttf": "./static/media/font-of-the-mans.c5cea637f871320c45f5.ttf",
     "index.html": "./index.html",
     "main.52417297.css.map": "./static/css/main.52417297.css.map",
-    "main.8136d057.js.map": "./static/js/main.8136d057.js.map"
+    "main.88e33d2f.js.map": "./static/js/main.88e33d2f.js.map"
   },
   "entrypoints": [
     "static/css/main.52417297.css",
-    "static/js/main.8136d057.js"
+    "static/js/main.88e33d2f.js"
   ]
 }

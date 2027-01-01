@@ -210,7 +210,7 @@ function setUpDiceScamblingEffect(diceElementRef, totalElementRefs, numberOfSide
             stopLoopingAudio("dicerollloopaudio");
             cancelAnimationFrame(animationFrameId);
         }
-    }, numberOfSidesArray);
+    }, [numberOfSidesArray]);
 }
 
 function rollADie(menuConfig, menuStateChangeHandler, diceElementRef, numberOfSidesArray, rollMaxDamage) {
