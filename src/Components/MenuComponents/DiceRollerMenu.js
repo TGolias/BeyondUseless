@@ -58,7 +58,7 @@ export function DiceRollerMenu({menuConfig, setCenterScreenMenu, menuStateChange
                                 if (diceToRoll.length > 0) {
                                     diceToRoll.push(<span>+</span>);
                                 }
-                                diceToRoll.push(<Die numberOfSides={dieNumber} isCurrentlySelected={false} diceElementRef={setElementRef} onClickHandler={() => rollADie(menuConfig, menuStateChangeHandler, diceElementRef, numberOfSidesArray)}></Die>);
+                                diceToRoll.push(<Die numberOfSides={dieNumber} isCurrentlySelected={elementIndex === menuConfig.allDieRolls.length} diceElementRef={setElementRef} onClickHandler={() => rollADie(menuConfig, menuStateChangeHandler, diceElementRef, numberOfSidesArray)}></Die>);
                                 if (diceElementRef && diceElementRef.current && diceElementRef.current.length && diceElementRef.current[elementIndex] && diceElementRef.current[elementIndex].getAttribute("aria-value")) {
                                     const valueSet = diceElementRef.current[elementIndex].getAttribute("aria-value");
                                     total += parseInt(valueSet);
