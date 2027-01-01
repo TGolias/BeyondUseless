@@ -7,7 +7,7 @@ import { getNameDictionaryForCollection } from "../../Collections";
 import { RetroButton } from "../SimpleComponents/RetroButton";
 import { playAudio } from "../../SharedFunctions/AudioFunctions";
 
-export function SpellPageComponent({spell, data, playerConfigs, copyLinkToSpell, setCenterScreenMenu, addToMenuStack = undefined}) {
+export function SpellPageComponent({spell, data, playerConfigs, copyLinkToSpell, setCenterScreenMenu, addToMenuStack = undefined, damageRollerOptions = {}}) {
     const additionalEffects = data?.additionalEffects ? data.additionalEffects : [];
 
     let castingTime = "";
@@ -161,7 +161,7 @@ export function SpellPageComponent({spell, data, playerConfigs, copyLinkToSpell,
 
                             alternateDamageRows.push(<>
                                 <div className="spellPageDescription">
-                                    <div><b>{singleAlternateDamage.description}</b><RetroButton text={additionalDamage} onClickHandler={() => { openRollForDamageMenu(playerConfigs, spell, additionalDamageDiceObject, setCenterScreenMenu, addToMenuStack) }} showTriangle={false} disabled={false}></RetroButton></div>
+                                    <div><b>{singleAlternateDamage.description}</b><RetroButton text={additionalDamage} onClickHandler={() => { openRollForDamageMenu(playerConfigs, spell, additionalDamageDiceObject, setCenterScreenMenu, addToMenuStack, damageRollerOptions) }} showTriangle={false} disabled={false}></RetroButton></div>
                                 </div>
                             </>);
                         }
@@ -266,7 +266,7 @@ export function SpellPageComponent({spell, data, playerConfigs, copyLinkToSpell,
                 <div>{savingThrowDcAddendum}</div>
             </div>
             <div className="spellPageDescription" style={{display: (damage ? "block" : "none")}}>
-                <div><b>Damage:</b><RetroButton text={damage} onClickHandler={() => { openRollForDamageMenu(playerConfigs, spell, damageDiceObject, setCenterScreenMenu, addToMenuStack) }} showTriangle={false} disabled={false}></RetroButton></div>
+                <div><b>Damage:</b><RetroButton text={damage} onClickHandler={() => { openRollForDamageMenu(playerConfigs, spell, damageDiceObject, setCenterScreenMenu, addToMenuStack, damageRollerOptions) }} showTriangle={false} disabled={false}></RetroButton></div>
             </div>
             {alternateDamageRows}
             <div className="spellPageDescription" style={{display: (damageAddendum ? "block" : "none")}}>
@@ -311,10 +311,10 @@ function copyToClipboard(spell, data, playerConfigs) {
     navigator.clipboard.writeText(spell.name + "\n" + getHomePageUrl() + "?view=spell&name=" + encodeURIComponent(spell.name) + "&data=" + encodeURIComponent(stringifiedJson) + (playerConfigs ? "&playerName=" + encodeURIComponent(playerConfigs.name) : ""));
 }
 
-function openRollForDamageMenu(playerConfigs, spell, diceObject, setCenterScreenMenu, addToMenuStack) {
+function openRollForDamageMenu(playerConfigs, spell, diceObject, setCenterScreenMenu, addToMenuStack, damageRollerOptions) {
     playAudio("selectionaudio")
     if (addToMenuStack) {
         addToMenuStack();
     }
-    setCenterScreenMenu({ show: true, menuType: "DiceRollerMenu", data: { menuTitle: "Roll for Damage!", rollTitle: spell.name, playerConfigs, diceObject: diceObject } });
+    setCenterScreenMenu({ show: true, menuType: "DiceRollerMenu", data: { menuTitle: "Roll for Damage!", rollTitle: spell.name, playerConfigs, diceObject: diceObject, partialRerolls: damageRollerOptions.partialRerolls } });
 }

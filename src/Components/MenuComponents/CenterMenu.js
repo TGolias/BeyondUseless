@@ -109,6 +109,9 @@ const menuCollection = {
             newSpellMenu.menuTitle = data.menuTitle;
             newSpellMenu.rollTitle = data.rollTitle;
             newSpellMenu.diceObject = data.diceObject;
+            newSpellMenu.fullRerolls = data.fullRerolls;
+            newSpellMenu.partialRerolls = data.partialRerolls;
+            newSpellMenu.dieMinimums = data.dieMinimums;
             newSpellMenu.allDieRolls = [];
             return newSpellMenu;
         },
