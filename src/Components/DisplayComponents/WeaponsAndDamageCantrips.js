@@ -209,7 +209,7 @@ function openMenuForSpell(playerConfigs, menuType, rowValue, dndcantrip, setCent
             break;
         case "RollForDamage":
             playAudio("dicerollstartaudio");
-            setCenterScreenMenu({ show: true, menuType: "DiceRollerMenu", data: { menuTitle: "Roll for Damage!", playerConfigs, rollTitle: dndcantrip.name, diceObject: rowValue } });
+            setCenterScreenMenu({ show: true, menuType: "DiceRollerMenu", data: { menuTitle: "Roll for Damage!", actionType: "Spell", playerConfigs, rollTitle: dndcantrip.name, diceObject: rowValue } });
             break;
     }
 }
@@ -222,7 +222,7 @@ function openMenuForItem(playerConfigs, menuType, rowValue, dndItem, weaponAttac
             break;
         case "RollForDamage":
             playAudio("dicerollstartaudio");
-            setCenterScreenMenu({ show: true, menuType: "DiceRollerMenu", data: { menuTitle: "Roll for Damage!", playerConfigs, rollTitle: dndItem.name, diceObject: rowValue } });
+            setCenterScreenMenu({ show: true, menuType: "DiceRollerMenu", data: { menuTitle: "Roll for Damage!", actionType: "Attack", playerConfigs, rollTitle: dndItem.name, diceObject: rowValue } });
             break;
     }
     
@@ -236,7 +236,7 @@ function openMenuForUnarmedStrike(playerConfigs, menuType, rowValue, dndUnarmedS
             break;
         case "RollForDamage":
             playAudio("dicerollstartaudio");
-            setCenterScreenMenu({ show: true, menuType: "DiceRollerMenu", data: { menuTitle: "Roll for Damage!", playerConfigs, rollTitle: dndUnarmedStrike.name, diceObject: rowValue } });
+            setCenterScreenMenu({ show: true, menuType: "DiceRollerMenu", data: { menuTitle: "Roll for Damage!", actionType: "Attack", playerConfigs, rollTitle: dndUnarmedStrike.name, diceObject: rowValue } });
             break;
     }
 }

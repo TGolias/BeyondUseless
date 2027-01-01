@@ -4,12 +4,13 @@ import { RetroButton } from "../SimpleComponents/RetroButton";
 import { playAudio, playLoopingAudio, stopLoopingAudio } from "../../SharedFunctions/AudioFunctions";
 import { Die } from "../SimpleComponents/Die";
 import { generateRandomDieNumber, isObject } from "../../SharedFunctions/Utils";
-import { calculateAspectCollection } from "../../SharedFunctions/TabletopMathFunctions";
+import { calculateAspectCollection, getAllSpellcastingFeatures, getAllSpells } from "../../SharedFunctions/TabletopMathFunctions";
+import { openMenuForSpell } from "../DisplayComponents/SpellcastingDisplay";
 
 let animationFrameId = undefined;
 const updateFramesToSkip = 3;
 
-export function DiceRollerMenu({menuConfig, setCenterScreenMenu, menuStateChangeHandler}) {
+export function DiceRollerMenu({menuConfig, addToMenuStack, setCenterScreenMenu, menuStateChangeHandler}) {
     const diceHolders = [];
     const diceElementRef = useRef([]);
     const numberOfSidesArray = [];
@@ -103,17 +104,43 @@ export function DiceRollerMenu({menuConfig, setCenterScreenMenu, menuStateChange
             totalElementRefs.push(totalElementRef);
         }
 
-        if (!menuConfig.criticalHit && menuConfig.allDieRolls.length === 0) {
-            otherText.push(<>
-                <div className="diceRollerMenuDiceHolder">
-                    <RetroButton text={"Critical Hit?"} onClickHandler={() => {
-                        if (animationFrameId) {
-                            cancelAnimationFrame(animationFrameId);
+        if (menuConfig.allDieRolls.length === 0) {
+            if (menuConfig.actionType === "Attack") {
+                const spellCastingFeatures = getAllSpellcastingFeatures(menuConfig.playerConfigs);
+                const playerSpells = getAllSpells(menuConfig.playerConfigs, spellCastingFeatures);
+                const smites = playerSpells.filter(spell => spell.name.endsWith(" Smite"));
+                if (smites.length) {
+                    for (const smite of smites) {
+                        if (otherText.length) {
+                            otherText.push(<br></br>);
                         }
-                        menuStateChangeHandler(menuConfig, "criticalHit", true);
-                    }} showTriangle={false} disabled={false}></RetroButton>
-                </div>
-            </>)
+                        otherText.push(<>
+                            <div className="diceRollerMenuDiceHolder">
+                                <RetroButton text={smite.name + "?"} onClickHandler={() => {
+                                    addToMenuStack({ menuType: "DiceRollerMenu", menuConfig: menuConfig });
+                                    openMenuForSpell(menuConfig.playerConfigs, smite, setCenterScreenMenu);
+                                }} showTriangle={false} disabled={false}></RetroButton>
+                            </div>
+                        </>);
+                    }
+                }         
+            }
+
+            if (!menuConfig.criticalHit) {
+                if (otherText.length) {
+                    otherText.push(<br></br>);
+                }
+                otherText.push(<>
+                    <div className="diceRollerMenuDiceHolder">
+                        <RetroButton text={"Critical Hit?"} onClickHandler={() => {
+                            if (animationFrameId) {
+                                cancelAnimationFrame(animationFrameId);
+                            }
+                            menuStateChangeHandler(menuConfig, "criticalHit", true);
+                        }} showTriangle={false} disabled={false}></RetroButton>
+                    </div>
+                </>);
+            }
         }
 
         setUpDiceScamblingEffect(diceElementRef, totalElementRefs, numberOfSidesArray, newTotalIndexes, staticNumbersPerType, damageTypeStrings);
@@ -133,7 +160,7 @@ export function DiceRollerMenu({menuConfig, setCenterScreenMenu, menuStateChange
         <div className="diceRollerMenuHorizontal">
             <RetroButton text={"OK"} onClickHandler={() => {
                 stopLoopingAudio("dicerollloopaudio");
-                setCenterScreenMenu({ show: false, menuType: undefined, data: undefined })
+                setCenterScreenMenu({ show: false, menuType: undefined, data: undefined });
             }} showTriangle={false} disabled={menuConfig.allDieRolls.length < numberOfSidesArray.length}></RetroButton>
         </div>
     </>);

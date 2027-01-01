@@ -312,9 +312,9 @@ function copyToClipboard(spell, data, playerConfigs) {
 }
 
 function openRollForDamageMenu(playerConfigs, spell, diceObject, setCenterScreenMenu, addToMenuStack, damageRollerOptions) {
-    playAudio("selectionaudio")
+    playAudio("dicerollstartaudio");
     if (addToMenuStack) {
         addToMenuStack();
     }
-    setCenterScreenMenu({ show: true, menuType: "DiceRollerMenu", data: { menuTitle: "Roll for Damage!", rollTitle: spell.name, playerConfigs, diceObject: diceObject, partialRerolls: damageRollerOptions.partialRerolls } });
+    setCenterScreenMenu({ show: true, menuType: "DiceRollerMenu", data: { menuTitle: "Roll for Damage!", actionType: "Spell", rollTitle: spell.name, playerConfigs, diceObject: diceObject, partialRerolls: damageRollerOptions.partialRerolls } });
 }

@@ -134,7 +134,7 @@ export function SpellcastingDisplay({playerConfigs, spellcastingFeatures, setCen
     )
 }
 
-function openMenuForSpell(playerConfigs, spell, setCenterScreenMenu) {
+export function openMenuForSpell(playerConfigs, spell, setCenterScreenMenu) {
     playAudio("menuaudio");
     const currentEffectWithConcentration = isPlayerCurrentlyConcentrating(playerConfigs);
     if (currentEffectWithConcentration && spell.concentration) {

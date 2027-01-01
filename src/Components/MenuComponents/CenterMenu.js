@@ -108,6 +108,7 @@ const menuCollection = {
             newSpellMenu.playerConfigs = data.playerConfigs;
             newSpellMenu.menuTitle = data.menuTitle;
             newSpellMenu.rollTitle = data.rollTitle;
+            newSpellMenu.actionType = data.actionType;
             newSpellMenu.diceObject = data.diceObject;
             newSpellMenu.fullRerolls = data.fullRerolls;
             newSpellMenu.partialRerolls = data.partialRerolls;
@@ -116,7 +117,7 @@ const menuCollection = {
             return newSpellMenu;
         },
         createMenuLayout: (sessionId, playerConfigs, setCenterScreenMenu, addToMenuStack, inputChangeHandler, menuConfig, menuStateChangeHandler, showDeathScreen, loadCharacter) => {
-            return (<><DiceRollerMenu setCenterScreenMenu={setCenterScreenMenu} menuConfig={menuConfig} menuStateChangeHandler={menuStateChangeHandler} ></DiceRollerMenu></>);
+            return (<><DiceRollerMenu setCenterScreenMenu={setCenterScreenMenu} menuConfig={menuConfig} addToMenuStack={addToMenuStack} menuStateChangeHandler={menuStateChangeHandler} ></DiceRollerMenu></>);
         }
     },
     SpellMenu: {
