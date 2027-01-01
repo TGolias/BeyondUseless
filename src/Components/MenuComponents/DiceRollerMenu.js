@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef } from "react";
+import React, { useEffect, useRef } from "react";
 import './DiceRollerMenu.css';
 import { RetroButton } from "../SimpleComponents/RetroButton";
 import { playAudio, playLoopingAudio, stopLoopingAudio } from "../../SharedFunctions/AudioFunctions";
@@ -15,6 +15,9 @@ export function DiceRollerMenu({menuConfig, setCenterScreenMenu, menuStateChange
 
     const totals = [];
     const totalElementRefs = [];
+    const damageTypeStrings = [];
+    const newTotalIndexes = [];
+    const staticNumbersPerType = [];
 
     const otherText = [];
 
@@ -22,6 +25,9 @@ export function DiceRollerMenu({menuConfig, setCenterScreenMenu, menuStateChange
         const diceTypes = Object.keys(menuConfig.diceObject);
         for (let diceTypeIndex = 0; diceTypeIndex < diceTypes.length; diceTypeIndex++) {
             const diceType = diceTypes[diceTypeIndex];
+            damageTypeStrings.push(diceType);
+            newTotalIndexes.push(numberOfSidesArray.length);
+            staticNumbersPerType.push(0);
             let total = 0;
             const diceToRoll = [];
             const diceObject = menuConfig.diceObject[diceType];
@@ -70,6 +76,8 @@ export function DiceRollerMenu({menuConfig, setCenterScreenMenu, menuStateChange
                             }
                             diceToRoll.push(<span>{diceObjectValue}</span>);
                             total += parseInt(diceObjectValue);
+
+                            staticNumbersPerType[staticNumbersPerType.length - 1] += diceObjectValue;
                         }
                     }
                 }
@@ -96,7 +104,7 @@ export function DiceRollerMenu({menuConfig, setCenterScreenMenu, menuStateChange
             </>)
         }
 
-        setUpDiceScamblingEffect(diceElementRef, totalElementRefs, numberOfSidesArray);
+        setUpDiceScamblingEffect(diceElementRef, totalElementRefs, numberOfSidesArray, newTotalIndexes, staticNumbersPerType, damageTypeStrings);
     }
 
     return (<>
@@ -119,7 +127,7 @@ export function DiceRollerMenu({menuConfig, setCenterScreenMenu, menuStateChange
     </>);
 }
 
-function setUpDiceScamblingEffect(diceElementRef, totalElementRefs, numberOfSidesArray) {
+function setUpDiceScamblingEffect(diceElementRef, totalElementRefs, numberOfSidesArray, newTotalIndexes, staticNumbersPerType, damageTypeStrings) {
     useEffect(() => {
         playLoopingAudio("dicerollloopaudio");
         const scrabledNumbersArray = []
@@ -130,24 +138,33 @@ function setUpDiceScamblingEffect(diceElementRef, totalElementRefs, numberOfSide
 
         const update = () => {
             let allValuesSet = true;
+
+            let total = 0;
+            let totalType = 0;
             for (let i = 0; i < numberOfSidesArray.length; i++) {
                 if (i >= diceElementRef.current.length) {
                     // All Dice Element Refs aren't set yet.
                     allValuesSet = false;
                     break;
                 }
+
                 const singleDiceElementRef = diceElementRef.current[i];
                 if (singleDiceElementRef) {
                     const value = singleDiceElementRef.getAttribute("aria-value");
                     if (value) {
                          singleDiceElementRef.textContent = value;
+                         total += parseInt(value);
                     } else {
                         allValuesSet = false;
+
+                        const scrambledNumbersSequence = scrabledNumbersArray[i];
+                        const currentScrambledNumberIndex = parseInt(singleDiceElementRef.getAttribute("aria-index") ?? 0);
+                        const scrambledNumber = scrambledNumbersSequence[currentScrambledNumberIndex];
+                        total += scrambledNumber;
+
                         const currentFrame = parseInt(singleDiceElementRef.getAttribute("aria-frame") ?? 0);
                         if (currentFrame === 0) {
-                            const scrambledNumbersSequence = scrabledNumbersArray[i];
-                            const currentScrambledNumberIndex = parseInt(singleDiceElementRef.getAttribute("aria-index") ?? 0);
-                            singleDiceElementRef.textContent = scrambledNumbersSequence[currentScrambledNumberIndex];
+                            singleDiceElementRef.textContent = scrambledNumber;
                             const nextIndex = (currentScrambledNumberIndex + 1) % scrambledNumbersSequence.length;
                             singleDiceElementRef.setAttribute("aria-index", nextIndex);
                         }
@@ -156,6 +173,14 @@ function setUpDiceScamblingEffect(diceElementRef, totalElementRefs, numberOfSide
                     }
                 } else {
                     allValuesSet = false;
+                }
+
+                if (i === numberOfSidesArray.length - 1 || (totalType < newTotalIndexes.length - 1 && newTotalIndexes[totalType + 1] - 1 <= i)) {
+                    const scrambledTotal = staticNumbersPerType[totalType] + total;
+                    totalElementRefs[totalType].current.textContent = scrambledTotal + " " + damageTypeStrings[totalType];
+
+                    total = 0;
+                    totalType++;
                 }
             }
 
