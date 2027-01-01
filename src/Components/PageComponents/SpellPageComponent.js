@@ -1,11 +1,13 @@
 import React from "react";
 import './SpellPageComponent.css';
-import { getCapitalizedAbilityScoreName, parseStringForBoldMarkup } from "../../SharedFunctions/ComponentFunctions";
+import { parseStringForBoldMarkup } from "../../SharedFunctions/ComponentFunctions";
 import { concatStringArrayToAndStringWithCommas, convertHashMapToArrayOfStrings, getHomePageUrl } from "../../SharedFunctions/Utils";
-import { calculateAddendumAspect, calculateAddendumAspects, calculateAttackRollForAttackRollType, calculateDuration, calculateOtherSpellAspect, calculateOtherSpellAspectFromCalculation, calculateRange, calculateSavingThrowTypes, calculateSpellSaveDC, getAllSpellcastingFeatures, getAllSpells } from "../../SharedFunctions/TabletopMathFunctions";
+import { calculateAddendumAspect, calculateAddendumAspects, calculateAttackRollForAttackRollType, calculateDuration, calculateOtherSpellAspect, calculateOtherSpellAspectAsDiceObject, calculateOtherSpellAspectFromCalculationAsDiceObject, calculateRange, calculateSavingThrowTypes, calculateSpellSaveDC, convertDiceRollIntoDamage, getAllSpellcastingFeatures, getAllSpells } from "../../SharedFunctions/TabletopMathFunctions";
 import { getNameDictionaryForCollection } from "../../Collections";
+import { RetroButton } from "../SimpleComponents/RetroButton";
+import { playAudio } from "../../SharedFunctions/AudioFunctions";
 
-export function SpellPageComponent({spell, data, playerConfigs, copyLinkToSpell}) {
+export function SpellPageComponent({spell, data, playerConfigs, copyLinkToSpell, setCenterScreenMenu, addToMenuStack = undefined}) {
     const additionalEffects = data?.additionalEffects ? data.additionalEffects : [];
 
     let castingTime = "";
@@ -70,8 +72,11 @@ export function SpellPageComponent({spell, data, playerConfigs, copyLinkToSpell}
     let savingThrowType = undefined;
     let savingThrowDc = undefined;
     let savingThrowDcAddendum = undefined;
+
     let damage = undefined;
+    let damageDiceObject = undefined;
     let alternateDamageRows = [];
+
     let damageAddendum = undefined;
     let healing = undefined;
     let healingAddendum = undefined;
@@ -144,16 +149,19 @@ export function SpellPageComponent({spell, data, playerConfigs, copyLinkToSpell}
 
                 if (spell.type.includes("damage")) {
                     if (spell.damage.calculation) {
-                        damage = calculateOtherSpellAspect(playerConfigs, spell, castAtLevel, "damage", "spellDamageBonus", additionalEffects, { userInput: data.userInput, range, concentration, duration });
+                        damageDiceObject = calculateOtherSpellAspectAsDiceObject(playerConfigs, spell, castAtLevel, "damage", "spellDamageBonus", additionalEffects, { userInput: data.userInput, range, concentration, duration });
+                        damage = convertDiceRollIntoDamage(damageDiceObject);
                     }
                     
                     if (spell.damage.alternateDamage && spell.damage.alternateDamage.length > 0) {
-                        for (let singleAlternateDamage of spell.damage.alternateDamage) {
-                            const additionalDamage = calculateOtherSpellAspectFromCalculation(playerConfigs, spell, castAtLevel, "damage", singleAlternateDamage.calculation, "spellDamageBonus", additionalEffects, { userInput: data.userInput, range, concentration, duration });
+                        for (let i = 0; i < spell.damage.alternateDamage.length; i++) {
+                            const singleAlternateDamage = spell.damage.alternateDamage[i];
+                            const additionalDamageDiceObject = calculateOtherSpellAspectFromCalculationAsDiceObject(playerConfigs, spell, castAtLevel, "damage", singleAlternateDamage.calculation, "spellDamageBonus", additionalEffects, { userInput: data.userInput, range, concentration, duration });
+                            const additionalDamage = convertDiceRollIntoDamage(additionalDamageDiceObject);
 
                             alternateDamageRows.push(<>
                                 <div className="spellPageDescription">
-                                    <div><b>{singleAlternateDamage.description}</b> {additionalDamage}</div>
+                                    <div><b>{singleAlternateDamage.description}</b><RetroButton text={additionalDamage} onClickHandler={() => { openRollForDamageMenu(playerConfigs, spell, additionalDamageDiceObject, setCenterScreenMenu, addToMenuStack) }} showTriangle={false} disabled={false}></RetroButton></div>
                                 </div>
                             </>);
                         }
@@ -258,7 +266,7 @@ export function SpellPageComponent({spell, data, playerConfigs, copyLinkToSpell}
                 <div>{savingThrowDcAddendum}</div>
             </div>
             <div className="spellPageDescription" style={{display: (damage ? "block" : "none")}}>
-                <div><b>Damage:</b> {damage}</div>
+                <div><b>Damage:</b><RetroButton text={damage} onClickHandler={() => { openRollForDamageMenu(playerConfigs, spell, damageDiceObject, setCenterScreenMenu, addToMenuStack) }} showTriangle={false} disabled={false}></RetroButton></div>
             </div>
             {alternateDamageRows}
             <div className="spellPageDescription" style={{display: (damageAddendum ? "block" : "none")}}>
@@ -301,4 +309,12 @@ export function SpellPageComponent({spell, data, playerConfigs, copyLinkToSpell}
 function copyToClipboard(spell, data, playerConfigs) {
     const stringifiedJson = JSON.stringify(data);
     navigator.clipboard.writeText(spell.name + "\n" + getHomePageUrl() + "?view=spell&name=" + encodeURIComponent(spell.name) + "&data=" + encodeURIComponent(stringifiedJson) + (playerConfigs ? "&playerName=" + encodeURIComponent(playerConfigs.name) : ""));
+}
+
+function openRollForDamageMenu(playerConfigs, spell, diceObject, setCenterScreenMenu, addToMenuStack) {
+    playAudio("selectionaudio")
+    if (addToMenuStack) {
+        addToMenuStack();
+    }
+    setCenterScreenMenu({ show: true, menuType: "DiceRollerMenu", data: { menuTitle: "Roll for Damage!", rollTitle: spell.name, playerConfigs, diceObject: diceObject } });
 }

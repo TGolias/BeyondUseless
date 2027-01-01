@@ -118,7 +118,7 @@ export function WeaponsAndDamageCantrips({playerConfigs, setCenterScreenMenu}) {
                 if (row.convertFromDiceRollUnarmed) {
                     rowString = row.convertFromDiceRollUnarmed(rowValue);
                 }
-                weaponOrDamageCantripRows.push(<div onClick={() => openMenuForUnarmedStrike(row.clickAction, rowValue, unarmedStrike, setCenterScreenMenu)} className={row.addClass ? "weaponOrDamageCantripRow " + row.addClass : "weaponOrDamageCantripRow"}>{rowString}</div>)
+                weaponOrDamageCantripRows.push(<div onClick={() => openMenuForUnarmedStrike(playerConfigs, row.clickAction, rowValue, unarmedStrike, setCenterScreenMenu)} className={row.addClass ? "weaponOrDamageCantripRow " + row.addClass : "weaponOrDamageCantripRow"}>{rowString}</div>)
             }
         }
     }
@@ -147,7 +147,7 @@ function pushCantripRowIfDamage(playerConfigs, weaponOrDamageCantripRows, itemNa
                 if (row.convertFromDiceRollCantrip) {
                     rowString = row.convertFromDiceRollCantrip(rowValue);
                 }
-                weaponOrDamageCantripRows.push(<div onClick={() => openMenuForSpell(row.clickAction, rowValue, dndcantrip, setCenterScreenMenu)} className={row.addClass ? "weaponOrDamageCantripRow " + row.addClass : "weaponOrDamageCantripRow"}>{rowString}</div>)
+                weaponOrDamageCantripRows.push(<div onClick={() => openMenuForSpell(playerConfigs, row.clickAction, rowValue, dndcantrip, setCenterScreenMenu)} className={row.addClass ? "weaponOrDamageCantripRow " + row.addClass : "weaponOrDamageCantripRow"}>{rowString}</div>)
             }
             return true;
         }
@@ -181,7 +181,7 @@ function processAllWeapons(playerConfigs, itemName2Item, weaponAttackCantrip, we
                     if (row.convertFromDiceRollWeapon) {
                         rowString = row.convertFromDiceRollWeapon(rowValue);
                     }
-                    weaponOrDamageCantripRows.push(<div onClick={() => openMenuForItem(row.clickAction, rowValue, dndItem, weaponAttackCantrip, itemWithIndexAndPath.index, itemWithIndexAndPath.pathToItem, setCenterScreenMenu)} className={row.addClass ? "weaponOrDamageCantripRow " + row.addClass : "weaponOrDamageCantripRow"}>{rowString}</div>)
+                    weaponOrDamageCantripRows.push(<div onClick={() => openMenuForItem(playerConfigs, row.clickAction, rowValue, dndItem, weaponAttackCantrip, itemWithIndexAndPath.index, itemWithIndexAndPath.pathToItem, setCenterScreenMenu)} className={row.addClass ? "weaponOrDamageCantripRow " + row.addClass : "weaponOrDamageCantripRow"}>{rowString}</div>)
                 }
             }
 
@@ -193,7 +193,7 @@ function processAllWeapons(playerConfigs, itemName2Item, weaponAttackCantrip, we
                     if (row.convertFromDiceRollWeapon) {
                         rowString = row.convertFromDiceRollWeapon(rowValue);
                     }
-                    weaponOrDamageCantripRows.push(<div onClick={() => openMenuForItem(row.clickAction, rowValue, dndItem, weaponAttackCantrip, itemWithIndexAndPath.index, itemWithIndexAndPath.pathToItem, setCenterScreenMenu)} className={row.addClass ? "weaponOrDamageCantripRow " + row.addClass : "weaponOrDamageCantripRow"}>{rowString}</div>)
+                    weaponOrDamageCantripRows.push(<div onClick={() => openMenuForItem(playerConfigs, row.clickAction, rowValue, dndItem, weaponAttackCantrip, itemWithIndexAndPath.index, itemWithIndexAndPath.pathToItem, setCenterScreenMenu)} className={row.addClass ? "weaponOrDamageCantripRow " + row.addClass : "weaponOrDamageCantripRow"}>{rowString}</div>)
                 }
             }
         }
@@ -201,7 +201,7 @@ function processAllWeapons(playerConfigs, itemName2Item, weaponAttackCantrip, we
     return hasWeapons;
 }
 
-function openMenuForSpell(menuType, rowValue, dndcantrip, setCenterScreenMenu) {
+function openMenuForSpell(playerConfigs, menuType, rowValue, dndcantrip, setCenterScreenMenu) {
     switch (menuType) {
         case "Inspect":
             playAudio("menuaudio");
@@ -209,13 +209,12 @@ function openMenuForSpell(menuType, rowValue, dndcantrip, setCenterScreenMenu) {
             break;
         case "RollForDamage":
             playAudio("dicerollstartaudio");
-            setCenterScreenMenu({ show: true, menuType: "DiceRollerMenu", data: { menuTitle: "Roll for Damage!", rollTitle: dndcantrip.name, diceObject: rowValue } });
+            setCenterScreenMenu({ show: true, menuType: "DiceRollerMenu", data: { menuTitle: "Roll for Damage!", playerConfigs, rollTitle: dndcantrip.name, diceObject: rowValue } });
             break;
     }
-    
 }
 
-function openMenuForItem(menuType, rowValue, dndItem, weaponAttackCantrip, itemIndex, pathToProperty, setCenterScreenMenu) {
+function openMenuForItem(playerConfigs, menuType, rowValue, dndItem, weaponAttackCantrip, itemIndex, pathToProperty, setCenterScreenMenu) {
     switch (menuType) {
         case "Inspect":
             playAudio("menuaudio");
@@ -223,13 +222,13 @@ function openMenuForItem(menuType, rowValue, dndItem, weaponAttackCantrip, itemI
             break;
         case "RollForDamage":
             playAudio("dicerollstartaudio");
-            setCenterScreenMenu({ show: true, menuType: "DiceRollerMenu", data: { menuTitle: "Roll for Damage!", rollTitle: dndItem.name, diceObject: rowValue } });
+            setCenterScreenMenu({ show: true, menuType: "DiceRollerMenu", data: { menuTitle: "Roll for Damage!", playerConfigs, rollTitle: dndItem.name, diceObject: rowValue } });
             break;
     }
     
 }
 
-function openMenuForUnarmedStrike(menuType, rowValue, dndUnarmedStrike, setCenterScreenMenu) {
+function openMenuForUnarmedStrike(playerConfigs, menuType, rowValue, dndUnarmedStrike, setCenterScreenMenu) {
     switch (menuType) {
         case "Inspect":
             playAudio("menuaudio");
@@ -237,7 +236,7 @@ function openMenuForUnarmedStrike(menuType, rowValue, dndUnarmedStrike, setCente
             break;
         case "RollForDamage":
             playAudio("dicerollstartaudio");
-            setCenterScreenMenu({ show: true, menuType: "DiceRollerMenu", data: { menuTitle: "Roll for Damage!", rollTitle: dndUnarmedStrike.name, diceObject: rowValue } });
+            setCenterScreenMenu({ show: true, menuType: "DiceRollerMenu", data: { menuTitle: "Roll for Damage!", playerConfigs, rollTitle: dndUnarmedStrike.name, diceObject: rowValue } });
             break;
     }
 }

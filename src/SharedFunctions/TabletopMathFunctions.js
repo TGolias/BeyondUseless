@@ -1570,7 +1570,7 @@ export function calculateOtherSpellAspectFromCalculation(playerConfigs, spell, s
     return convertDiceRollIntoDamage(spellAspect);
 }
 
-function calculateOtherSpellAspectFromCalculationAsDiceObject(playerConfigs, spell, slotLevel, aspectName, aspectCalculation, aspectBonusName, additionalEffects, additionalParams = undefined) {
+export function calculateOtherSpellAspectFromCalculationAsDiceObject(playerConfigs, spell, slotLevel, aspectName, aspectCalculation, aspectBonusName, additionalEffects, additionalParams = undefined) {
     let playerConfigsToUse = playerConfigs;
     let spellToUse = spell;
     if (spell.feature.spellcasting.fromParentFeature) {
@@ -2101,6 +2101,8 @@ export function calculateAspectCollection(playerConfigs, aspectName) {
         case "freeMetamagicUsesPerTurn":
             return convertAspectsCollectionToNumber(calculateAspectCollectionCore(playerConfigs, aspectName));
         case "freeMetamagic":
+            return convertAspectsCollectionToBoolean(calculateAspectCollectionCore(playerConfigs, aspectName));
+        case "maxDamageForCritDieRolls":
             return convertAspectsCollectionToBoolean(calculateAspectCollectionCore(playerConfigs, aspectName));
     }
 

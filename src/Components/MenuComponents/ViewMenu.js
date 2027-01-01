@@ -15,7 +15,7 @@ export function ViewMenu({playerConfigs, inputChangeHandler, setCenterScreenMenu
     switch (menuConfig.viewType) {
         case "spell":
             pageComponentRow.push(<>
-                <SpellPageComponent spell={menuConfig.spell} data={menuConfig.data} playerConfigs={menuConfig.playerConfigs} copyLinkToSpell={menuConfig.copyLinkToView}></SpellPageComponent>
+                <SpellPageComponent spell={menuConfig.spell} data={menuConfig.data} playerConfigs={menuConfig.playerConfigs} copyLinkToSpell={menuConfig.copyLinkToView} setCenterScreenMenu={setCenterScreenMenu}></SpellPageComponent>
             </>);
             break;
         case "featureaction":

@@ -186,7 +186,7 @@ export default function App() {
                   forceUpdate();
                 }} showTriangle={false} disabled={false}></RetroButton>
               </span>
-              <SpellPageComponent spell={spellFound} data={decodedData} copyLinkToSpell={copyLinkToSpell} playerConfigs={linkedPlayer}></SpellPageComponent>
+              <SpellPageComponent spell={spellFound} data={decodedData} copyLinkToSpell={copyLinkToSpell} setCenterScreenMenu={setCenterScreenMenu} playerConfigs={linkedPlayer}></SpellPageComponent>
             </div>
           </>);
         }

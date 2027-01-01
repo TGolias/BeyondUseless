@@ -4,6 +4,7 @@ import { RetroButton } from "../SimpleComponents/RetroButton";
 import { playAudio, playLoopingAudio, stopLoopingAudio } from "../../SharedFunctions/AudioFunctions";
 import { Die } from "../SimpleComponents/Die";
 import { generateRandomDieNumber, isObject } from "../../SharedFunctions/Utils";
+import { calculateAspectCollection } from "../../SharedFunctions/TabletopMathFunctions";
 
 let animationFrameId = undefined;
 const updateFramesToSkip = 3;
@@ -20,6 +21,8 @@ export function DiceRollerMenu({menuConfig, setCenterScreenMenu, menuStateChange
     const staticNumbersPerType = [];
 
     const otherText = [];
+
+    const maxDamageForCritDieRolls = calculateAspectCollection(menuConfig.playerConfigs, "maxDamageForCritDieRolls");
 
     if (isObject(menuConfig.diceObject)) {
         const diceTypes = Object.keys(menuConfig.diceObject);
@@ -64,7 +67,16 @@ export function DiceRollerMenu({menuConfig, setCenterScreenMenu, menuStateChange
                                 if (diceToRoll.length > 0) {
                                     diceToRoll.push(<span>+</span>);
                                 }
-                                diceToRoll.push(<Die numberOfSides={dieNumber} isCurrentlySelected={elementIndex === menuConfig.allDieRolls.length} diceElementRef={setElementRef} onClickHandler={() => rollADie(menuConfig, menuStateChangeHandler, diceElementRef, numberOfSidesArray)}></Die>);
+
+                                let rollMaxDamage = false;
+                                if (menuConfig.criticalHit && maxDamageForCritDieRolls && i < (numberofDice / 2)) {
+                                    rollMaxDamage = true;
+                                }
+                                diceToRoll.push(<Die numberOfSides={dieNumber} isCurrentlySelected={elementIndex === menuConfig.allDieRolls.length} diceElementRef={setElementRef} onClickHandler={() => {
+                                    if (elementIndex === menuConfig.allDieRolls.length) {
+                                        rollADie(menuConfig, menuStateChangeHandler, diceElementRef, numberOfSidesArray, rollMaxDamage);
+                                    }
+                                } }></Die>);
                                 if (diceElementRef && diceElementRef.current && diceElementRef.current.length && diceElementRef.current[elementIndex] && diceElementRef.current[elementIndex].getAttribute("aria-value")) {
                                     const valueSet = diceElementRef.current[elementIndex].getAttribute("aria-value");
                                     total += parseInt(valueSet);
@@ -201,14 +213,15 @@ function setUpDiceScamblingEffect(diceElementRef, totalElementRefs, numberOfSide
     }, numberOfSidesArray);
 }
 
-function rollADie(menuConfig, menuStateChangeHandler, diceElementRef, numberOfSidesArray) {
+function rollADie(menuConfig, menuStateChangeHandler, diceElementRef, numberOfSidesArray, rollMaxDamage) {
     if (diceElementRef && diceElementRef.current && diceElementRef.current.length) {
         const newDieRolls = [...menuConfig.allDieRolls]
         let nextIndex = menuConfig.allDieRolls.length;
         if (nextIndex < diceElementRef.current.length) {
             playAudio("dicerollhitaudio");
             
-            const randomNumber = generateRandomDieNumber(numberOfSidesArray[nextIndex]);
+            const numberOfSides = numberOfSidesArray[nextIndex];
+            const randomNumber = rollMaxDamage ? numberOfSides : generateRandomDieNumber(numberOfSides);
             newDieRolls.push(randomNumber);
 
             diceElementRef.current[nextIndex].textContent = randomNumber;

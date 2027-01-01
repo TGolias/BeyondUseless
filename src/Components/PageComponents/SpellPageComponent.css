@@ -18,3 +18,8 @@
 .spellPageDescription:first-child {
     padding-top: 0;
 }
+
+.spellPageDescription * {
+    display: inline;
+    font-size: 1em !important;
+}

@@ -181,7 +181,7 @@ export function SpellMenu({sessionId, playerConfigs, addToMenuStack, setCenterSc
 
     return (<>
         <div className="spellMenuWrapperDiv">
-            <SpellPageComponent spell={menuConfig.spell} data={data} playerConfigs={playerConfigs} copyLinkToSpell={menuConfig.copyLinkToSpell}></SpellPageComponent>
+            <SpellPageComponent spell={menuConfig.spell} data={data} playerConfigs={playerConfigs} copyLinkToSpell={menuConfig.copyLinkToSpell} setCenterScreenMenu={setCenterScreenMenu} addToMenuStack={() => { addToMenuStack({ menuType: "SpellMenu", menuConfig }); } }></SpellPageComponent>
         </div>
         <div style={{display: (menuConfig.spell.level || metamagicOptions.length > 0 || (spellUserInput && spellUserInput.length > 0) ? "block" : "none")}} className="centerMenuSeperator"></div>
         <UserInputsComponent playerConfigs={playerConfigsClone} menuConfig={menuConfig} data={data} menuStateChangeHandler={menuStateChangeHandler} userInputConfig={spellUserInput}></UserInputsComponent>
