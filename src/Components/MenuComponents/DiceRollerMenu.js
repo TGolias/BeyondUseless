@@ -10,12 +10,16 @@ import { openMenuForSpell } from "../DisplayComponents/SpellcastingDisplay";
 let animationFrameId = undefined;
 const updateFramesToSkip = 3;
 
+let expectedSmiteName = undefined;
+let additionalSmiteDamage = undefined;
+
 export function DiceRollerMenu({menuConfig, addToMenuStack, setCenterScreenMenu, menuStateChangeHandler}) {
     const diceHolders = [];
     const diceElementRef = useRef([]);
     const numberOfSidesArray = [];
 
     const totals = [];
+    const totalObject = {};
     const totalElementRefs = [];
     const damageTypeStrings = [];
     const newTotalIndexes = [];
@@ -99,9 +103,29 @@ export function DiceRollerMenu({menuConfig, addToMenuStack, setCenterScreenMenu,
             diceToRoll.push(<span>{diceType}</span>);
             diceHolders.push(<div className="diceRollerMenuDiceHolder">{diceToRoll}</div>);
 
+            if (expectedSmiteName && additionalSmiteDamage) {
+                if (additionalSmiteDamage && additionalSmiteDamage[diceType]) {
+                    total += additionalSmiteDamage[diceType];
+                }
+            }
+
             const totalElementRef = useRef(null);
             totals.push(<div ref={totalElementRef} className="diceRollerMenuDiceHolder"><b>{total + " " + diceType}</b></div>);
             totalElementRefs.push(totalElementRef);
+
+            totalObject[diceType] = total;
+        }
+
+        if (expectedSmiteName && additionalSmiteDamage) {
+            for (let diceType of Object.keys(additionalSmiteDamage)) {
+                const additionalDamage = additionalSmiteDamage[diceType];
+                if (!totalObject[diceType]) {
+                    // This damage type only comes from the smite.
+                    totals.push(<div className="diceRollerMenuDiceHolder"><b>{additionalDamage + " " + diceType}</b></div>);
+                }
+                diceHolders.push(<div className="diceRollerMenuDiceHolder">+{additionalDamage} {diceType}</div>);
+            }
+            diceHolders.push(<div className="diceRollerMenuDiceHolder">from {expectedSmiteName}</div>);
         }
 
         if (menuConfig.allDieRolls.length === 0) {
@@ -117,6 +141,7 @@ export function DiceRollerMenu({menuConfig, addToMenuStack, setCenterScreenMenu,
                         otherText.push(<>
                             <div className="diceRollerMenuDiceHolder">
                                 <RetroButton text={smite.name + "?"} onClickHandler={() => {
+                                    expectedSmiteName = smite.name;
                                     addToMenuStack({ menuType: "DiceRollerMenu", menuConfig: menuConfig });
                                     openMenuForSpell(menuConfig.playerConfigs, smite, setCenterScreenMenu);
                                 }} showTriangle={false} disabled={false}></RetroButton>
@@ -159,6 +184,15 @@ export function DiceRollerMenu({menuConfig, addToMenuStack, setCenterScreenMenu,
         <div className="centerMenuSeperator"></div>
         <div className="diceRollerMenuHorizontal">
             <RetroButton text={"OK"} onClickHandler={() => {
+                if (expectedSmiteName) {
+                    if (expectedSmiteName === menuConfig.rollTitle) {
+                        additionalSmiteDamage = totalObject;
+                    } else {
+                        expectedSmiteName = undefined;
+                        additionalSmiteDamage = undefined;
+                    }
+                }
+
                 stopLoopingAudio("dicerollloopaudio");
                 setCenterScreenMenu({ show: false, menuType: undefined, data: undefined });
             }} showTriangle={false} disabled={menuConfig.allDieRolls.length < numberOfSidesArray.length}></RetroButton>
@@ -215,8 +249,15 @@ function setUpDiceScamblingEffect(diceElementRef, totalElementRefs, numberOfSide
                 }
 
                 if (i === numberOfSidesArray.length - 1 || (totalType < newTotalIndexes.length - 1 && newTotalIndexes[totalType + 1] - 1 <= i)) {
+                    const diceType = damageTypeStrings[totalType];
+                    if (expectedSmiteName && additionalSmiteDamage) {
+                        if (additionalSmiteDamage && additionalSmiteDamage[diceType]) {
+                            total += additionalSmiteDamage[diceType];
+                        }
+                    }
+
                     const scrambledTotal = staticNumbersPerType[totalType] + total;
-                    totalElementRefs[totalType].current.textContent = scrambledTotal + " " + damageTypeStrings[totalType];
+                    totalElementRefs[totalType].current.textContent = scrambledTotal + " " + diceType;
 
                     total = 0;
                     totalType++;
